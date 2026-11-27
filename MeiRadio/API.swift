@@ -37,7 +37,7 @@ enum API {
                 currentURL: dto.currentUrl.flatMap(URL.init(string:)),
                 playlistURL: dto.playlistUrl.flatMap(URL.init(string:)),
                 coverURL: pickImage(dto.streamCover, preferring: ["200x200", "500x500", "600x600"]),
-                largeCoverURL: pickImage(dto.streamCover, preferring: ["600x600", "500x500", "1000x1000"]),
+                largeCoverURL: pickImage(dto.streamCover, preferring: ["600x600", "1000x1000", "500x500"]),
                 isDefault: channelID == config.defaultChannel
             )
         }

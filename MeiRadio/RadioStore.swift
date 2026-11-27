@@ -37,6 +37,7 @@ final class RadioStore: ObservableObject {
     private let defaults = UserDefaults.standard
     private var pollTask: Task<Void, Never>?
     private var playerChanges: AnyCancellable?
+    private var playingChanges: AnyCancellable?
 
     private enum Keys {
         static let favorites = "favorites"
@@ -54,6 +55,19 @@ final class RadioStore: ObservableObject {
 
         // Re-render views that read player state through the store.
         playerChanges = player.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        // Poll the current song and history only while playing. This catches every way playback
+        // starts or stops: the play button, the media keys and Control Center.
+        playingChanges = player.$isPlaying
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] isPlaying in
+                guard let self else { return }
+                if isPlaying {
+                    if let channel = self.selected { self.startPolling(channel) }
+                } else {
+                    self.stopPolling()
+                }
+            }
         player.onNext = { [weak self] in self?.step(1) }
         player.onPrevious = { [weak self] in self?.step(-1) }
     }
@@ -155,9 +169,18 @@ final class RadioStore: ObservableObject {
         defaults.set(channel.id, forKey: Keys.lastChannel)
         nowPlaying = nil
         history = []
-        if autoplay || player.isPlaying { player.play(url: channel.streamURL) }
+        let wasPlaying = player.isPlaying
+        if autoplay || wasPlaying { player.play(url: channel.streamURL) }
         player.updateNowPlaying(song: nil, channel: channel)
-        startPolling(channel)
+        if wasPlaying {
+            // Still playing, so the isPlaying observer won't fire: restart polling for the new channel.
+            startPolling(channel)
+        } else if !player.isPlaying {
+            // Paused: fetch the history once so the list is fresh, without polling.
+            pollTask?.cancel()
+            pollTask = Task { [weak self] in await self?.loadHistory(channel) }
+        }
+        // Otherwise playback just started and the isPlaying observer started polling.
     }
 
     func togglePlay() {
@@ -178,6 +201,11 @@ final class RadioStore: ObservableObject {
     }
 
     // MARK: Now playing
+
+    private func stopPolling() {
+        pollTask?.cancel()
+        pollTask = nil
+    }
 
     private func startPolling(_ channel: Channel) {
         pollTask?.cancel()
@@ -220,7 +248,7 @@ final class RadioStore: ObservableObject {
     private func loadHistory(_ channel: Channel) async {
         guard let url = channel.playlistURL,
               let songs = try? await API.history(from: url),
-              selected?.id == channel.id else { return }
+              !Task.isCancelled, selected?.id == channel.id else { return }
         let current = nowPlaying
         let newHistory = songs
             .filter { song in

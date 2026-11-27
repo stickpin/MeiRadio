@@ -5,26 +5,38 @@ struct NowPlayingView: View {
     let channel: Channel
 
     var body: some View {
-        let song = store.nowPlaying
+        let isPlaying = store.player.isPlaying
+        // While paused the song info is stale, so show the station instead.
+        let song = isPlaying ? store.nowPlaying : nil
 
         HStack(alignment: .center, spacing: 22) {
-            Artwork(url: song?.artURL ?? channel.largeCoverURL, size: 160, cornerRadius: 12, tint: channel.source.color)
-                .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
-                .id(song?.id ?? channel.id)
+            Group {
+                if isPlaying {
+                    Artwork(url: song?.artURL ?? channel.largeCoverURL, size: 160, cornerRadius: 12, tint: channel.source.color)
+                        .id(song?.id ?? channel.id)
+                } else {
+                    Artwork(url: channel.largeCoverURL, size: 160, cornerRadius: 12, tint: channel.source.color)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.black.opacity(0.25))
+                        }
+                        .id("paused-\(channel.id)")
+                }
+            }
+            .shadow(color: .black.opacity(0.25), radius: 10, y: 6)
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
-                    LiveBadge()
+                    if isPlaying { LiveBadge() } else { PausedBadge() }
                     Text("\(channel.source.name) · \(channel.title)".uppercased())
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                Text(song?.title ?? channel.title)
+                Text(isPlaying ? (song?.title ?? channel.title) : "\(channel.source.name) \(channel.title)")
                     .font(.system(size: 24, weight: .bold))
                     .lineLimit(2)
                     .textSelection(.enabled)
-                Text(song?.artist ?? channel.detail ?? channel.source.name)
+                Text(isPlaying ? (song?.artist ?? channel.detail ?? channel.source.name) : "Press play to listen live")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -42,6 +54,7 @@ struct NowPlayingView: View {
             .layoutPriority(1)
         }
         .padding(22)
+        .animation(.easeInOut(duration: 0.2), value: isPlaying)
     }
 
     private var controls: some View {
@@ -65,8 +78,13 @@ struct NowPlayingView: View {
             }
             .help(isFavorite ? "Remove from Favorites" : "Add to Favorites")
             if let url = store.nowPlaying?.appleMusicURL {
+                // Hidden rather than removed while paused, so the volume slider doesn't shift.
+                let isPlaying = store.player.isPlaying
                 Link(destination: url) { Image(systemName: "music.note") }
                     .help("Open in Apple Music")
+                    .opacity(isPlaying ? 1 : 0)
+                    .allowsHitTesting(isPlaying)
+                    .accessibilityHidden(!isPlaying)
             }
             if store.player.isBuffering {
                 ProgressView().controlSize(.small)
@@ -91,6 +109,15 @@ struct LiveBadge: View {
         HStack(spacing: 4) {
             Circle().fill(.red).frame(width: 6, height: 6)
             Text("LIVE").font(.caption2.weight(.bold)).foregroundStyle(.red)
+        }
+    }
+}
+
+struct PausedBadge: View {
+    var body: some View {
+        HStack(spacing: 4) {
+            Circle().fill(.orange).frame(width: 6, height: 6)
+            Text("PAUSED").font(.caption2.weight(.bold)).foregroundStyle(.orange)
         }
     }
 }
