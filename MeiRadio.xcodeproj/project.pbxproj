@@ -1,0 +1,286 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3BCA3B967B96EB919333CB36 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3ABC5D19AF2852DDCF192494 /* API.swift */; };
+		031C6ABC2227EC1E72AA24FE /* AudioPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 338A106D284F9AAAA7B7F967 /* AudioPlayer.swift */; };
+		2EA15C36A9A6A42D3FA8E6A6 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABD794C570CD19CA53C648AC /* ContentView.swift */; };
+		3155F17CC0E0C97826B93851 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59DF71A311225E78570C1B24 /* HistoryView.swift */; };
+		50489873CA90BDB3D974CC3A /* MeiRadioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F74D16053C6C9868944EE580 /* MeiRadioApp.swift */; };
+		00EAE7C0A3C0D8E9D52BB58F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26F1F8CB4F514658C80DFC96 /* Models.swift */; };
+		B854C846C653F511581BB8BC /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8588F9EAB0FF1BE00D32843F /* Notifier.swift */; };
+		7CDEE395E68107FA4B0CAC75 /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */; };
+		640335FB323F1E1565EE002E /* RadioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */; };
+		9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE227FFCC876C35CA560036 /* SidebarView.swift */; };
+		78579F34F510538E27A15302 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B6845EF9D6D0093A0394C43 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		3ABC5D19AF2852DDCF192494 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
+		338A106D284F9AAAA7B7F967 /* AudioPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioPlayer.swift; sourceTree = "<group>"; };
+		ABD794C570CD19CA53C648AC /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		59DF71A311225E78570C1B24 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		F74D16053C6C9868944EE580 /* MeiRadioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeiRadioApp.swift; sourceTree = "<group>"; };
+		26F1F8CB4F514658C80DFC96 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		8588F9EAB0FF1BE00D32843F /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
+		A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
+		15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioStore.swift; sourceTree = "<group>"; };
+		FFE227FFCC876C35CA560036 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
+		0B6845EF9D6D0093A0394C43 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D116B4EECC28EA0ABC228880 /* MeiRadio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeiRadio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2B731CEFC6751AAE0EC69B98 = {
+			isa = PBXGroup;
+			children = (
+				D8DBA3F9900DD17689CA0C4D /* MeiRadio */,
+				86024CAD1E83101D97359D73 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D8DBA3F9900DD17689CA0C4D /* MeiRadio */ = {
+			isa = PBXGroup;
+			children = (
+				3ABC5D19AF2852DDCF192494 /* API.swift */,
+				338A106D284F9AAAA7B7F967 /* AudioPlayer.swift */,
+				ABD794C570CD19CA53C648AC /* ContentView.swift */,
+				59DF71A311225E78570C1B24 /* HistoryView.swift */,
+				F74D16053C6C9868944EE580 /* MeiRadioApp.swift */,
+				26F1F8CB4F514658C80DFC96 /* Models.swift */,
+				8588F9EAB0FF1BE00D32843F /* Notifier.swift */,
+				A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */,
+				15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */,
+				FFE227FFCC876C35CA560036 /* SidebarView.swift */,
+				0B6845EF9D6D0093A0394C43 /* Assets.xcassets */,
+			);
+			path = MeiRadio;
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D116B4EECC28EA0ABC228880 /* MeiRadio.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		42AEFBAE01D2DFD981F7DA7D /* MeiRadio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9B163AE512A6259656A74E91 /* Build configuration list for PBXNativeTarget "MeiRadio" */;
+			buildPhases = (
+				F2AB5FB218DA8B84623F4557 /* Sources */,
+				4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */,
+				55B558C7EF820E6E00E5993B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MeiRadio;
+			productName = MeiRadio;
+			productReference = D116B4EECC28EA0ABC228880 /* MeiRadio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					42AEFBAE01D2DFD981F7DA7D = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 9873F885523C5B8D7C91F5AE /* Build configuration list for PBXProject "MeiRadio" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 2B731CEFC6751AAE0EC69B98;
+			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				42AEFBAE01D2DFD981F7DA7D /* MeiRadio */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		55B558C7EF820E6E00E5993B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				78579F34F510538E27A15302 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F2AB5FB218DA8B84623F4557 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BCA3B967B96EB919333CB36 /* API.swift in Sources */,
+				031C6ABC2227EC1E72AA24FE /* AudioPlayer.swift in Sources */,
+				2EA15C36A9A6A42D3FA8E6A6 /* ContentView.swift in Sources */,
+				3155F17CC0E0C97826B93851 /* HistoryView.swift in Sources */,
+				50489873CA90BDB3D974CC3A /* MeiRadioApp.swift in Sources */,
+				00EAE7C0A3C0D8E9D52BB58F /* Models.swift in Sources */,
+				B854C846C653F511581BB8BC /* Notifier.swift in Sources */,
+				7CDEE395E68107FA4B0CAC75 /* NowPlayingView.swift in Sources */,
+				640335FB323F1E1565EE002E /* RadioStore.swift in Sources */,
+				9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		6F0B85FC643AF9C218F627EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		1B05A9D10F61E514E88AF240 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		E67DED621DA82404399DCDC1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MeiRadio;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Jacob Berelman.\nAll rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		8951287761002419191396D2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = MeiRadio;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Jacob Berelman.\nAll rights reserved.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.1.3;
+				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		9873F885523C5B8D7C91F5AE /* Build configuration list for PBXProject "MeiRadio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6F0B85FC643AF9C218F627EA /* Debug */,
+				1B05A9D10F61E514E88AF240 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9B163AE512A6259656A74E91 /* Build configuration list for PBXNativeTarget "MeiRadio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E67DED621DA82404399DCDC1 /* Debug */,
+				8951287761002419191396D2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
