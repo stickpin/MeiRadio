@@ -46,8 +46,8 @@ enum API {
     /// The song on air now, plus the time the API says to check again.
     static func current(from url: URL) async throws -> (song: Song?, nextUpdate: Date?) {
         let dto = try await fetch(CurrentDTO.self, from: url)
-        let title = clean(dto.mediaItem?.title ?? dto.title ?? "")
-        let artist = clean(dto.mediaItem?.artist ?? dto.artist ?? "")
+        let title = NameCase.title(clean(dto.mediaItem?.title ?? dto.title ?? ""))
+        let artist = NameCase.artist(clean(dto.mediaItem?.artist ?? dto.artist ?? ""))
         let next = date(dto.nextUpdate)
         guard !title.isEmpty else { return (nil, next) }
         let art = dto.mediaItem?.artUri.flatMap(URL.init(string:))
@@ -65,9 +65,9 @@ enum API {
         let dto = try await fetch(PlaylistDTO.self, from: url)
         let songs = (dto.playlist?.songs ?? []).compactMap { item -> Song? in
             guard let s = item.value, let rawTitle = s.title else { return nil }
-            let title = clean(rawTitle)
+            let title = NameCase.title(clean(rawTitle))
             guard !title.isEmpty else { return nil }
-            let artist = clean(s.artist ?? "")
+            let artist = NameCase.artist(clean(s.artist ?? ""))
             return Song(id: songID(artist: artist, title: title, start: s.start),
                         title: title, artist: artist,
                         start: date(s.start), end: date(s.end),

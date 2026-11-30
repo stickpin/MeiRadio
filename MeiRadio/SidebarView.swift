@@ -62,14 +62,20 @@ struct StationRow: View {
         let isCurrent = store.selected?.id == channel.id
 
         HStack(spacing: 9) {
-            StationIcon(channel: channel, size: 28)
-            Text(channel.title).lineLimit(1)
-            Spacer(minLength: 4)
-            if isCurrent && store.player.isPlaying {
-                Image(systemName: "waveform")
-                    .symbolEffect(.variableColor.iterative, options: .repeating)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 9) {
+                StationIcon(channel: channel, size: 28)
+                Text(channel.title).lineLimit(1)
+                Spacer(minLength: 4)
+                if isCurrent && store.player.isPlaying {
+                    Image(systemName: "waveform")
+                        .symbolEffect(.variableColor.iterative, options: .repeating)
+                        .foregroundStyle(.secondary)
+                }
             }
+            .contentShape(Rectangle())
+            // Clicking the selected station doesn't change the list selection, so a tap resumes it.
+            // Kept off the star button so favoriting doesn't start playback.
+            .simultaneousGesture(TapGesture().onEnded { store.activate(channel) })
             Button {
                 store.toggleFavorite(channel)
             } label: {

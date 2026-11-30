@@ -183,6 +183,13 @@ final class RadioStore: ObservableObject {
         // Otherwise playback just started and the isPlaying observer started polling.
     }
 
+    /// A click on a station row: switch to it, or resume it if it is the paused selected station.
+    /// Does nothing to the station already playing. A click that also changes the list selection
+    /// calls both this and `select(id:)`; whichever runs second finds it playing and does nothing.
+    func activate(_ channel: Channel) {
+        select(channel, autoplay: true)
+    }
+
     func togglePlay() {
         guard let channel = selected else { return }
         if player.isPlaying { player.pause() } else { player.play(url: channel.streamURL) }
