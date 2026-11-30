@@ -18,6 +18,7 @@
 		640335FB323F1E1565EE002E /* RadioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */; };
 		9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE227FFCC876C35CA560036 /* SidebarView.swift */; };
 		C4A1E2B37D9F4A60B1E5C115 /* NameCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3B9D21F04C4B8A9A6D2115 /* NameCase.swift */; };
+		D5B2F3C48E0A5B71C2F6D116 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4C0E32A15D5C9BAB7E3116 /* ImageCache.swift */; };
 		78579F34F510538E27A15302 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B6845EF9D6D0093A0394C43 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
@@ -28,6 +29,7 @@
 		59DF71A311225E78570C1B24 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		F74D16053C6C9868944EE580 /* MeiRadioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeiRadioApp.swift; sourceTree = "<group>"; };
 		7E3B9D21F04C4B8A9A6D2115 /* NameCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameCase.swift; sourceTree = "<group>"; };
+		8F4C0E32A15D5C9BAB7E3116 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
 		26F1F8CB4F514658C80DFC96 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		8588F9EAB0FF1BE00D32843F /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
@@ -66,6 +68,7 @@
 				F74D16053C6C9868944EE580 /* MeiRadioApp.swift */,
 				26F1F8CB4F514658C80DFC96 /* Models.swift */,
 				7E3B9D21F04C4B8A9A6D2115 /* NameCase.swift */,
+				8F4C0E32A15D5C9BAB7E3116 /* ImageCache.swift */,
 				8588F9EAB0FF1BE00D32843F /* Notifier.swift */,
 				A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */,
 				15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */,
@@ -159,6 +162,7 @@
 				50489873CA90BDB3D974CC3A /* MeiRadioApp.swift in Sources */,
 				00EAE7C0A3C0D8E9D52BB58F /* Models.swift in Sources */,
 				C4A1E2B37D9F4A60B1E5C115 /* NameCase.swift in Sources */,
+				D5B2F3C48E0A5B71C2F6D116 /* ImageCache.swift in Sources */,
 				B854C846C653F511581BB8BC /* Notifier.swift in Sources */,
 				7CDEE395E68107FA4B0CAC75 /* NowPlayingView.swift in Sources */,
 				640335FB323F1E1565EE002E /* RadioStore.swift in Sources */,
@@ -228,7 +232,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.5;
+				MARKETING_VERSION = 1.1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -255,7 +259,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.5;
+				MARKETING_VERSION = 1.1.6;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

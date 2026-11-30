@@ -8,7 +8,8 @@ struct MeiRadioApp: App {
     @AppStorage("keepWindowOnTop") private var keepOnTop = false
 
     init() {
-        // Station icons and covers are loaded with AsyncImage, which uses the shared cache.
+        // Station icons and covers are downloaded through URLSession.shared (see ImageCache),
+        // which keeps them in this cache between launches.
         URLCache.shared = URLCache(memoryCapacity: 64 << 20, diskCapacity: 256 << 20)
     }
 

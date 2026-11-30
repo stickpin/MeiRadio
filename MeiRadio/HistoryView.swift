@@ -6,7 +6,7 @@ struct HistoryView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Last hour").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Last hour playlist").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
                 if !store.history.isEmpty {
                     Text("\(store.history.count) songs").font(.caption).foregroundStyle(.tertiary)
@@ -20,7 +20,7 @@ struct HistoryView: View {
                 ContentUnavailableView("No songs yet",
                                        systemImage: "music.note.list",
                                        description: Text("Songs played on this channel in the last hour show up here."))
-                    .frame(maxHeight: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(store.history) { song in
                     HistoryRow(song: song)

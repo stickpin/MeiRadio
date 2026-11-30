@@ -6,23 +6,33 @@ enum NameCase {
 
     // MARK: Public
 
-    /// A title: word conversion if it is all caps, otherwise unchanged.
+    /// A title, converted one segment at a time: parts between " - ", " – " or " / ", and each
+    /// group in brackets. Only segments in all caps change, so "Song (FEAT. SIA)" becomes
+    /// "Song (feat. Sia)" and a normally written segment is left as it is.
     static func title(_ text: String) -> String {
-        isShouty(text) ? convertWords(text) : text
+        titleSegments(text).map { isShouty($0) ? convertWords($0) : $0 }.joined()
     }
 
-    /// An artist: remembered spellings and known names first, then word conversion.
-    /// A normally written artist is remembered so the same artist in caps can be written the same way.
+    /// An artist, converted one credited artist at a time, so a mix like
+    /// "Corey Taylor - SERJ TANKIAN" still fixes the part in caps. A part in caps uses a
+    /// remembered spelling or known name first, then word conversion. Parts written normally
+    /// are remembered, so the same artist in caps can later be written the same way.
     static func artist(_ text: String) -> String {
-        guard isShouty(text) else {
-            memory.learn(text)
+        if isShouty(text), let known = lookup(text) { return known }
+        let tokens = split(text)
+        let parts = tokens.compactMap { token -> String? in
+            if case .part(let part) = token { return part }
+            return nil
+        }
+        guard parts.contains(where: isShouty) else {
+            memory.learn([text] + parts)   // written normally throughout: left exactly as it is
             return text
         }
-        if let known = lookup(text) { return known }
-        return split(text).map { token in
+        memory.learn(parts)                // only the parts that aren't in caps are kept
+        return tokens.map { token in
             switch token {
             case .separator(let sep): return sep
-            case .part(let part): return lookup(part) ?? convertWords(part)
+            case .part(let part): return isShouty(part) ? (lookup(part) ?? convertWords(part)) : part
             }
         }.joined()
     }
@@ -78,7 +88,8 @@ enum NameCase {
     /// Separators between credited artists (matched ignoring case) and how they are written.
     private static let separators: [(match: [Character], output: String)] = [
         (" FEAT. ", " feat. "), (" FEAT ", " feat. "), (" FT. ", " ft. "), (" FT ", " ft. "),
-        (" & ", " & "), (" X ", " x "), (", ", ", "),
+        (" VS. ", " vs. "), (" VS ", " vs "),
+        (" & ", " & "), (" X ", " x "), (", ", ", "), (" - ", " - "), (" – ", " – "), (" / ", " / "), (" + ", " + "),
     ].map { (Array($0.0), $0.1) }
 
     private static func split(_ text: String) -> [Token] {
@@ -108,12 +119,36 @@ enum NameCase {
         return tokens
     }
 
-    /// The credited parts of an artist string, without separators.
-    fileprivate static func parts(_ text: String) -> [String] {
-        split(text).compactMap { token in
-            if case .part(let part) = token { return part }
-            return nil
+    private static let titleSeparators: [String] = [" - ", " – ", " / "]
+    private static let brackets: [Character: Character] = ["(": ")", "[": "]", "{": "}"]
+
+    /// A title cut into segments whose concatenation is the title: separators and bracketed
+    /// groups (brackets included) are segments of their own.
+    private static func titleSegments(_ text: String) -> [String] {
+        var segments: [String] = []
+        var current = ""
+        var rest = Substring(text)
+        func flush() {
+            if !current.isEmpty { segments.append(current); current = "" }
         }
+        while let ch = rest.first {
+            if let sep = titleSeparators.first(where: { rest.hasPrefix($0) }) {
+                flush()
+                segments.append(sep)
+                rest = rest.dropFirst(sep.count)
+            } else if let close = brackets[ch] {
+                flush()
+                // The group runs to its closing bracket, or to the end if it is never closed.
+                let end = rest.dropFirst().firstIndex(of: close).map { rest.index(after: $0) } ?? rest.endIndex
+                segments.append(String(rest[..<end]))
+                rest = rest[end...]
+            } else {
+                current.append(ch)
+                rest = rest.dropFirst()
+            }
+        }
+        flush()
+        return segments
     }
 
     // MARK: Word conversion
@@ -218,8 +253,9 @@ enum NameCase {
             return spellings[key]
         }
 
-        func learn(_ artist: String) {
-            let candidates = ([artist] + NameCase.parts(artist))
+        /// Remembers each value that has lowercase letters and isn't in caps.
+        func learn(_ values: [String]) {
+            let candidates = values
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .filter { value in !NameCase.isShouty(value) && value.contains(where: \.isLowercase) }
             guard !candidates.isEmpty else { return }

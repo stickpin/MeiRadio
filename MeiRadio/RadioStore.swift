@@ -142,6 +142,8 @@ final class RadioStore: ObservableObject {
 
         channels = loaded
         isLoading = false
+        // Load every station icon now, so expanding a section never shows placeholders.
+        ImageCache.shared.prefetch(loaded.compactMap(\.coverURL))
         loadError = errors.isEmpty ? nil : errors.joined(separator: "\n")
 
         if selected == nil {
