@@ -265,10 +265,8 @@ struct StationRow: View {
                 StationIcon(channel: channel, size: 28)
                 Text(channel.title).lineLimit(1)
                 Spacer(minLength: 4)
-                if isSelected && store.player.isPlaying {
-                    Image(systemName: "waveform")
-                        .symbolEffect(.variableColor.iterative, options: .repeating)
-                        .foregroundStyle(secondary)
+                if isSelected {
+                    PlayingIndicator(player: store.player, style: secondary)
                 }
             }
             .contentShape(Rectangle())
@@ -302,6 +300,21 @@ struct StationRow: View {
             Button(isFavorite ? "Remove from Favorites" : "Add to Favorites") { store.toggleFavorite(channel) }
         }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// The waveform on the selected row while it plays. Observes the player on its own, so a
+/// player change redraws this one symbol instead of every row.
+private struct PlayingIndicator: View {
+    @ObservedObject var player: AudioPlayer
+    let style: AnyShapeStyle
+
+    var body: some View {
+        if player.isPlaying {
+            Image(systemName: "waveform")
+                .symbolEffect(.variableColor.iterative, options: .repeating)
+                .foregroundStyle(style)
+        }
     }
 }
 

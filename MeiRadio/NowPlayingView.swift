@@ -5,7 +5,19 @@ struct NowPlayingView: View {
     let channel: Channel
 
     var body: some View {
-        let isPlaying = store.player.isPlaying
+        NowPlayingContent(store: store, player: store.player, channel: channel)
+    }
+}
+
+/// Observes the player itself: player changes (buffering, play/pause) no longer go through
+/// the store, so they don't re-render the sidebar.
+private struct NowPlayingContent: View {
+    let store: RadioStore
+    @ObservedObject var player: AudioPlayer
+    let channel: Channel
+
+    var body: some View {
+        let isPlaying = player.isPlaying
         // While paused the song info is stale, so show the station instead.
         let song = isPlaying ? store.nowPlaying : nil
 
@@ -63,13 +75,13 @@ struct NowPlayingView: View {
             Button { store.step(-1) } label: { Image(systemName: "backward.fill") }
                 .help("Previous station")
             Button { store.togglePlay() } label: {
-                Image(systemName: store.player.isPlaying ? "pause.fill" : "play.fill")
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
                     .font(.title2)
                     .frame(width: 44, height: 44)
                     .foregroundStyle(Color(nsColor: .windowBackgroundColor))
                     .background(Circle().fill(.primary))
             }
-            .help(store.player.isPlaying ? "Pause" : "Play")
+            .help(player.isPlaying ? "Pause" : "Play")
             Button { store.step(1) } label: { Image(systemName: "forward.fill") }
                 .help("Next station")
             Button { store.toggleFavorite(channel) } label: {
@@ -79,19 +91,19 @@ struct NowPlayingView: View {
             .help(isFavorite ? "Remove from Favorites" : "Add to Favorites")
             if let url = store.nowPlaying?.appleMusicURL {
                 // Hidden rather than removed while paused, so the volume slider doesn't shift.
-                let isPlaying = store.player.isPlaying
+                let isPlaying = player.isPlaying
                 Link(destination: url) { Image(systemName: "music.note") }
                     .help("Open in Apple Music")
                     .opacity(isPlaying ? 1 : 0)
                     .allowsHitTesting(isPlaying)
                     .accessibilityHidden(!isPlaying)
             }
-            if store.player.isBuffering {
+            if player.isBuffering {
                 ProgressView().controlSize(.small)
             }
             HStack(spacing: 6) {
                 Image(systemName: "speaker.fill").font(.caption)
-                Slider(value: Binding(get: { store.player.volume }, set: { store.player.volume = $0 }), in: 0...1)
+                Slider(value: Binding(get: { player.volume }, set: { player.volume = $0 }), in: 0...1)
                     .frame(width: 90)
                     .controlSize(.small)
                 Image(systemName: "speaker.wave.3.fill").font(.caption)

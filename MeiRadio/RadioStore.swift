@@ -36,7 +36,6 @@ final class RadioStore: ObservableObject {
 
     private let defaults = UserDefaults.standard
     private var pollTask: Task<Void, Never>?
-    private var playerChanges: AnyCancellable?
     private var playingChanges: AnyCancellable?
 
     private enum Keys {
@@ -53,8 +52,6 @@ final class RadioStore: ObservableObject {
         }
         notificationsEnabled = defaults.bool(forKey: Keys.notify)
 
-        // Re-render views that read player state through the store.
-        playerChanges = player.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
         // Poll the current song and history only while playing. This catches every way playback
         // starts or stops: the play button, the media keys and Control Center.
         playingChanges = player.$isPlaying

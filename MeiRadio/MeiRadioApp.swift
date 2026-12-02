@@ -26,21 +26,24 @@ struct MeiRadioApp: App {
                 Button("About MeiRadio") { AboutPanel.show(aboveOtherApps: keepOnTop) }
             }
             CommandGroup(replacing: .printItem) {}
+            // The station list is always shown, so no View > Show/Hide Sidebar (or ⌃⌘S).
+            CommandGroup(replacing: .sidebar) {}
             CommandGroup(before: .windowArrangement) {
                 Toggle("Keep Window on Top", isOn: $keepOnTop)
                 Divider()
             }
-            PlaybackCommands(store: store)
+            PlaybackCommands(store: store, player: store.player)
         }
     }
 }
 
 struct PlaybackCommands: Commands {
     @ObservedObject var store: RadioStore
+    @ObservedObject var player: AudioPlayer
 
     var body: some Commands {
         CommandMenu("Playback") {
-            Button(store.player.isPlaying ? "Pause" : "Play") { store.togglePlay() }
+            Button(player.isPlaying ? "Pause" : "Play") { store.togglePlay() }
                 .keyboardShortcut("p")
                 .disabled(store.selected == nil)
             Button("Next Station") { store.step(1) }

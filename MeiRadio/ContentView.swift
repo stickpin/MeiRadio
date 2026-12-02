@@ -8,6 +8,9 @@ struct ContentView: View {
         NavigationSplitView {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 220, ideal: 260, max: 340)
+                // The station list is always shown, like the sidebar in Music.
+                .toolbar(removing: .sidebarToggle)
+                .background(FixedSidebar(minWidth: 220, maxWidth: 340))
         } detail: {
             DetailView()
                 .navigationSplitViewColumnWidth(min: 640, ideal: 780)
@@ -80,5 +83,58 @@ struct WindowLevelSetter: NSViewRepresentable {
         let level: NSWindow.Level = floating ? .floating : .normal
         // The view has no window yet on first layout, so apply on the next run loop pass too.
         DispatchQueue.main.async { view.window?.level = level }
+    }
+}
+
+/// Makes the sidebar column impossible to collapse and holds its width between `minWidth` and
+/// `maxWidth` while the divider is dragged. SwiftUI's column width minimum isn't enforced
+/// during a drag on macOS, so this sets it on the AppKit split view item behind the
+/// NavigationSplitView, and puts it back whenever SwiftUI or AppKit changes it.
+struct FixedSidebar: NSViewRepresentable {
+    let minWidth: CGFloat
+    let maxWidth: CGFloat
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        let coordinator = context.coordinator
+        // The view is in the split view only after it's added to the window.
+        DispatchQueue.main.async {
+            var ancestor = view.superview
+            while let current = ancestor, !(current is NSSplitView) { ancestor = current.superview }
+            guard let controller = (ancestor as? NSSplitView)?.delegate as? NSSplitViewController,
+                  let sidebar = controller.splitViewItems.first else { return }
+            coordinator.hold(sidebar, minWidth: minWidth, maxWidth: maxWidth)
+        }
+    }
+
+    @MainActor
+    final class Coordinator {
+        private weak var item: NSSplitViewItem?
+        private var observations: [NSKeyValueObservation] = []
+
+        func hold(_ item: NSSplitViewItem, minWidth: CGFloat, maxWidth: CGFloat) {
+            Self.apply(item, minWidth: minWidth, maxWidth: maxWidth)
+            guard item !== self.item else { return }
+            self.item = item
+            let reapply: (NSSplitViewItem) -> Void = { item in
+                DispatchQueue.main.async { Self.apply(item, minWidth: minWidth, maxWidth: maxWidth) }
+            }
+            observations = [
+                item.observe(\.isCollapsed) { item, _ in reapply(item) },
+                item.observe(\.canCollapse) { item, _ in reapply(item) },
+                item.observe(\.minimumThickness) { item, _ in reapply(item) },
+                item.observe(\.maximumThickness) { item, _ in reapply(item) },
+            ]
+        }
+
+        private static func apply(_ item: NSSplitViewItem, minWidth: CGFloat, maxWidth: CGFloat) {
+            if item.canCollapse { item.canCollapse = false }
+            if item.isCollapsed { item.isCollapsed = false }   // also undoes a saved hidden state
+            if item.minimumThickness != minWidth { item.minimumThickness = minWidth }
+            if item.maximumThickness != maxWidth { item.maximumThickness = maxWidth }
+        }
     }
 }
