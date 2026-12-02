@@ -5,21 +5,28 @@ struct NowPlayingView: View {
     let channel: Channel
 
     var body: some View {
-        NowPlayingContent(store: store, player: store.player, channel: channel)
+        // The store's values are passed in as plain values: the store itself isn't observed
+        // below, so only a changed value makes SwiftUI redraw the header.
+        NowPlayingContent(store: store, player: store.player, channel: channel,
+                          nowPlaying: store.nowPlaying,
+                          isFavorite: store.favorites.contains(channel.id))
     }
 }
 
 /// Observes the player itself: player changes (buffering, play/pause) no longer go through
-/// the store, so they don't re-render the sidebar.
+/// the store, so they don't re-render the sidebar. The store isn't observed here: everything
+/// shown from it comes in as a value (`nowPlaying`, `isFavorite`); `store` is only for actions.
 private struct NowPlayingContent: View {
     let store: RadioStore
     @ObservedObject var player: AudioPlayer
     let channel: Channel
+    let nowPlaying: Song?
+    let isFavorite: Bool
 
     var body: some View {
         let isPlaying = player.isPlaying
         // While paused the song info is stale, so show the station instead.
-        let song = isPlaying ? store.nowPlaying : nil
+        let song = isPlaying ? nowPlaying : nil
 
         HStack(alignment: .center, spacing: 22) {
             Group {
@@ -87,8 +94,7 @@ private struct NowPlayingContent: View {
     private static let trackWidth: CGFloat = 420
 
     private var controls: some View {
-        let isFavorite = store.favorites.contains(channel.id)
-        return HStack(spacing: 14) {
+        HStack(spacing: 14) {
             Button { store.step(-1) } label: { Image(systemName: "backward.fill") }
                 .help("Previous station")
             Button { store.togglePlay() } label: {
@@ -106,7 +112,7 @@ private struct NowPlayingContent: View {
                     .foregroundStyle(isFavorite ? AnyShapeStyle(Color.yellow) : AnyShapeStyle(.secondary))
             }
             .help(isFavorite ? "Remove from Favorites" : "Add to Favorites")
-            if let url = store.nowPlaying?.appleMusicURL {
+            if let url = nowPlaying?.appleMusicURL {
                 // Hidden rather than removed while paused, so the volume slider doesn't shift.
                 let isPlaying = player.isPlaying
                 Link(destination: url) { Image(systemName: "music.note") }
