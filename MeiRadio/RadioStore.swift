@@ -11,6 +11,8 @@ final class RadioStore: ObservableObject {
     @Published private(set) var history: [Song] = []
     /// Bumped whenever `history` is replaced, so the list is rebuilt instead of animated.
     @Published private(set) var historyRevision = 0
+    /// True from a station switch until its first history request finishes.
+    @Published private(set) var historyLoading = false
     @Published var searchText = ""
     @Published var expandedSources: Set<String> = Set(RadioSource.all.map(\.id))
     @Published var notificationsDenied = false
@@ -63,6 +65,10 @@ final class RadioStore: ObservableObject {
                     if let channel = self.selected { self.startPolling(channel) }
                 } else {
                     self.stopPolling()
+                    // Paused before the new station's playlist arrived: still fetch it once.
+                    if self.historyLoading, let channel = self.selected {
+                        self.pollTask = Task { [weak self] in await self?.loadHistory(channel) }
+                    }
                 }
             }
         player.onNext = { [weak self] in self?.step(1) }
@@ -168,6 +174,7 @@ final class RadioStore: ObservableObject {
         defaults.set(channel.id, forKey: Keys.lastChannel)
         nowPlaying = nil
         history = []
+        historyLoading = channel.playlistURL != nil
         let wasPlaying = player.isPlaying
         if autoplay || wasPlaying { player.play(url: channel.streamURL) }
         player.updateNowPlaying(song: nil, channel: channel)
@@ -235,7 +242,7 @@ final class RadioStore: ObservableObject {
         do {
             let (song, nextUpdate) = try await API.current(from: url)
             guard !Task.isCancelled, selected?.id == channel.id else { return 60 }
-            if song?.id != nowPlaying?.id {
+            if song?.id != nowPlaying?.id || historyLoading {
                 nowPlaying = song
                 player.updateNowPlaying(song: song, channel: channel)
                 if announce, let song, notificationsEnabled, player.isPlaying {
@@ -247,14 +254,20 @@ final class RadioStore: ObservableObject {
             let wait = (nextUpdate ?? song?.end).map { $0.timeIntervalSinceNow + 3 } ?? 30
             return min(max(wait, 5), 120)
         } catch {
+            // Don't leave the playlist spinning after a failed request; the next poll retries.
+            if selected?.id == channel.id { historyLoading = false }
             return 30
         }
     }
 
     private func loadHistory(_ channel: Channel) async {
-        guard let url = channel.playlistURL,
-              let songs = try? await API.history(from: url),
-              !Task.isCancelled, selected?.id == channel.id else { return }
+        guard let url = channel.playlistURL else { return }
+        let songs = try? await API.history(from: url)
+        guard !Task.isCancelled, selected?.id == channel.id else { return }
+        guard let songs else {
+            historyLoading = false
+            return
+        }
         let current = nowPlaying
         let newHistory = songs
             .filter { song in
@@ -266,6 +279,7 @@ final class RadioStore: ObservableObject {
         withTransaction(Transaction(animation: nil)) {
             history = newHistory
             historyRevision &+= 1
+            historyLoading = false
         }
     }
 }

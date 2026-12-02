@@ -24,7 +24,8 @@ private struct NowPlayingContent: View {
         HStack(alignment: .center, spacing: 22) {
             Group {
                 if isPlaying {
-                    Artwork(url: song?.artURL ?? channel.largeCoverURL, size: 160, cornerRadius: 12, tint: channel.source.color)
+                    Artwork(url: song?.artURL ?? channel.largeCoverURL, size: 160, cornerRadius: 12,
+                            tint: channel.source.color, fallbackURL: channel.largeCoverURL)
                         .id(song?.id ?? channel.id)
                 } else {
                     Artwork(url: channel.largeCoverURL, size: 160, cornerRadius: 12, tint: channel.source.color)
@@ -46,7 +47,7 @@ private struct NowPlayingContent: View {
                 }
                 Text(isPlaying ? (song?.title ?? channel.title) : "\(channel.source.name) \(channel.title)")
                     .font(.system(size: 24, weight: .bold))
-                    .lineLimit(2)
+                    .lineLimit(1)   // one line in every state, so the header never changes height
                     .textSelection(.enabled)
                 Text(isPlaying ? (song?.artist ?? channel.detail ?? channel.source.name) : "Press play to listen live")
                     .font(.title3)
@@ -54,20 +55,36 @@ private struct NowPlayingContent: View {
                     .lineLimit(1)
                     .textSelection(.enabled)
 
-                if let start = song?.start, let end = song?.end, end > start {
-                    SongProgress(start: start, end: end)
-                        .frame(maxWidth: 420)
-                        .padding(.top, 8)
+                // The progress bar's space is always reserved (hidden when there's no song
+                // timing yet, or while paused), so the header keeps its height while a new
+                // station loads and nothing below it jumps.
+                Group {
+                    if let start = song?.start, let end = song?.end, end > start {
+                        SongProgress(start: start, end: end)
+                    } else {
+                        SongProgress(start: .distantPast, end: .distantPast.addingTimeInterval(1))
+                            .opacity(0)
+                            .accessibilityHidden(true)
+                    }
                 }
+                .frame(maxWidth: Self.trackWidth)
+                .padding(.top, 8)
 
-                controls.padding(.top, 8)
+                // Same max width as the progress bar, so the volume group's trailing edge
+                // lines up with the bar's trailing edge.
+                controls
+                    .frame(maxWidth: Self.trackWidth)
+                    .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutPriority(1)
         }
+        .frame(minHeight: 160)
         .padding(22)
         .animation(.easeInOut(duration: 0.2), value: isPlaying)
     }
+
+    private static let trackWidth: CGFloat = 420
 
     private var controls: some View {
         let isFavorite = store.favorites.contains(channel.id)
@@ -98,9 +115,13 @@ private struct NowPlayingContent: View {
                     .allowsHitTesting(isPlaying)
                     .accessibilityHidden(!isPlaying)
             }
-            if player.isBuffering {
-                ProgressView().controlSize(.small)
-            }
+            // Fixed slot, always reserved, so showing the spinner never shifts anything.
+            ProgressView()
+                .controlSize(.small)
+                .frame(width: 16, height: 16)
+                .opacity(player.isBuffering ? 1 : 0)
+                .accessibilityHidden(!player.isBuffering)
+            Spacer(minLength: 0)
             HStack(spacing: 6) {
                 Image(systemName: "speaker.fill").font(.caption)
                 Slider(value: Binding(get: { player.volume }, set: { player.volume = $0 }), in: 0...1)
@@ -109,7 +130,6 @@ private struct NowPlayingContent: View {
                 Image(systemName: "speaker.wave.3.fill").font(.caption)
             }
             .foregroundStyle(.secondary)
-            .padding(.leading, 6)
         }
         .buttonStyle(.plain)
         .font(.title3)

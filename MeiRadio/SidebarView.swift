@@ -341,15 +341,26 @@ struct Artwork: View {
     let size: CGFloat
     var cornerRadius: CGFloat = 8
     var tint: Color = .gray
+    /// Shown instead of the placeholder until `url`'s image has loaded (e.g. the station logo
+    /// while a song cover downloads).
+    var fallbackURL: URL? = nil
     /// The last image this view loaded, with its URL, for when the cache has dropped it.
     @State private var loaded: (url: URL, image: NSImage)?
+    @State private var loadedFallback: (url: URL, image: NSImage)?
 
     var body: some View {
         // Read the cache in the body, so an already-loaded icon is on the first frame.
         let image = url.flatMap { url in ImageCache.shared.cached(url) ?? (loaded?.url == url ? loaded?.image : nil) }
-        Group {
+        let fallback = fallbackURL.flatMap { url in
+            ImageCache.shared.cached(url) ?? (loadedFallback?.url == url ? loadedFallback?.image : nil)
+        }
+        ZStack {
             if let image {
                 Image(nsImage: image).resizable().scaledToFill()
+                    .transition(.opacity)
+            } else if let fallback {
+                Image(nsImage: fallback).resizable().scaledToFill()
+                    .transition(.opacity)
             } else {
                 ZStack {
                     LinearGradient(colors: [tint.opacity(0.55), tint.opacity(0.25)],
@@ -363,8 +374,16 @@ struct Artwork: View {
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .task(id: url) {
-            guard let url, image == nil, let fetched = await ImageCache.shared.image(for: url) else { return }
-            loaded = (url, fetched)
+            guard let url, image == nil else { return }
+            async let fetched = ImageCache.shared.image(for: url)
+            if fallback == nil, let fallbackURL, fallbackURL != url,
+               let fetchedFallback = await ImageCache.shared.image(for: fallbackURL), !Task.isCancelled {
+                loadedFallback = (fallbackURL, fetchedFallback)
+            }
+            guard let fetched = await fetched, !Task.isCancelled else { return }
+            withAnimation(fallback == nil && loadedFallback == nil ? nil : .easeInOut(duration: 0.25)) {
+                loaded = (url, fetched)
+            }
         }
     }
 }

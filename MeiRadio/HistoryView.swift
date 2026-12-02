@@ -8,7 +8,7 @@ struct HistoryView: View {
             HStack {
                 Text("Last hour playlist").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                if !store.history.isEmpty {
+                if !store.history.isEmpty && !store.historyLoading {
                     Text("\(store.history.count) songs").font(.caption).foregroundStyle(.tertiary)
                 }
             }
@@ -16,7 +16,11 @@ struct HistoryView: View {
             .padding(.top, 12)
             .padding(.bottom, 6)
 
-            if store.history.isEmpty {
+            if store.historyLoading && store.history.isEmpty {
+                ProgressView()
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if store.history.isEmpty {
                 ContentUnavailableView("No songs yet",
                                        systemImage: "music.note.list",
                                        description: Text("Songs played on this channel in the last hour show up here."))
