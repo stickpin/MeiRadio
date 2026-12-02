@@ -38,6 +38,17 @@ final class RadioStore: ObservableObject {
 
     private let defaults = UserDefaults.standard
     private var pollTask: Task<Void, Never>?
+
+    // Live data of the selected channel. `nowPlaying` is what's shown: `currentSong` while it's
+    // fresh, nil (the station) while it's stale or unknown.
+    /// The last song the current-song API returned, shown or not.
+    private var currentSong: Song?
+    /// The songs of the last playlist that loaded, oldest first.
+    private var playlistSongs: [Song] = []
+    private var playlistLoadedAt: Date?
+    private var lastCurrentSuccess: Date?
+    private var pollingSince: Date?
+    private var lastAnnouncedID: String?
     private var playingChanges: AnyCancellable?
 
     private enum Keys {
@@ -173,6 +184,11 @@ final class RadioStore: ObservableObject {
         selected = channel
         defaults.set(channel.id, forKey: Keys.lastChannel)
         nowPlaying = nil
+        currentSong = nil
+        playlistSongs = []
+        playlistLoadedAt = nil
+        lastCurrentSuccess = nil
+        lastAnnouncedID = nil
         history = []
         historyLoading = channel.playlistURL != nil
         let wasPlaying = player.isPlaying
@@ -215,51 +231,142 @@ final class RadioStore: ObservableObject {
 
     // MARK: Now playing
 
+    private enum Poll {
+        static let minInterval: TimeInterval = 10
+        static let maxInterval: TimeInterval = 120
+        static let backoff: [TimeInterval] = [15, 30, 60, 120, 300]
+        /// How long after its end a song still counts as current: the API updates a few seconds late.
+        static let endGrace: TimeInterval = 60
+        /// How long without one successful current-song answer before the song counts as unknown.
+        static let silenceLimit: TimeInterval = 120
+        /// Songs overlap by up to ~30 s, so the playlist can list the next song before the
+        /// current-song API switches. Only after this long does a newer playlist song win.
+        static let playlistGrace: TimeInterval = 60
+        static let playlistMaxAge: TimeInterval = 180
+        /// How often staleness is re-checked while waiting for the next request.
+        static let checkInterval: TimeInterval = 5
+    }
+
+    /// What one current-song request found.
+    private enum PollResult {
+        case fresh(wait: TimeInterval)
+        case staleOrFailed
+        case gone
+    }
+
     private func stopPolling() {
         pollTask?.cancel()
         pollTask = nil
+        pollingSince = nil
     }
 
+    /// One loop per selected channel, so there is never more than one request in flight.
     private func startPolling(_ channel: Channel) {
         pollTask?.cancel()
+        pollingSince = .now
         pollTask = Task { [weak self] in
             var isFirst = true
+            var failures = 0
             while !Task.isCancelled {
-                guard let self else { return }
-                let delay = await self.refresh(channel, announce: !isFirst)
+                guard let result = await self?.refresh(channel, announce: !isFirst) else { return }
                 isFirst = false
-                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                let delay: TimeInterval
+                switch result {
+                case .gone:
+                    return
+                case .fresh(let wait):
+                    failures = 0
+                    delay = wait
+                case .staleOrFailed:
+                    failures += 1
+                    let base = Poll.backoff[min(failures, Poll.backoff.count) - 1]
+                    delay = base * Double.random(in: 0.8...1.2)
+                }
+                // Sleep in short steps and re-check staleness in between, so a song that runs
+                // out while we back off is replaced by the station without waiting for a request.
+                let wake = Date.now.addingTimeInterval(delay)
+                while !Task.isCancelled {
+                    let left = wake.timeIntervalSinceNow
+                    if left <= 0 { break }
+                    try? await Task.sleep(nanoseconds: UInt64(min(left, Poll.checkInterval) * 1_000_000_000))
+                    guard let self, !Task.isCancelled, self.selected?.id == channel.id else { return }
+                    self.updateDisplay(channel, announce: true)
+                }
             }
         }
     }
 
-    /// Fetches the current song and returns how many seconds to wait before checking again.
-    private func refresh(_ channel: Channel, announce: Bool) async -> TimeInterval {
+    /// Fetches the current song (and the playlist when needed), then updates what's shown.
+    private func refresh(_ channel: Channel, announce: Bool) async -> PollResult {
         guard let url = channel.currentURL else {
             await loadHistory(channel)
-            return 120
+            return .fresh(wait: Poll.maxInterval)
         }
+        let answer: (song: Song?, nextUpdate: Date?)
         do {
-            let (song, nextUpdate) = try await API.current(from: url)
-            guard !Task.isCancelled, selected?.id == channel.id else { return 60 }
-            if song?.id != nowPlaying?.id || historyLoading {
-                nowPlaying = song
-                player.updateNowPlaying(song: song, channel: channel)
-                if announce, let song, notificationsEnabled, player.isPlaying {
-                    Notifier.post(song: song, channel: channel)
-                }
-                await loadHistory(channel)
-            }
-            // The API tells us when the song ends, so we check right after that.
-            let wait = (nextUpdate ?? song?.end).map { $0.timeIntervalSinceNow + 3 } ?? 30
-            return min(max(wait, 5), 120)
+            answer = try await API.current(from: url)
         } catch {
-            // Don't leave the playlist spinning after a failed request; the next poll retries.
-            if selected?.id == channel.id { historyLoading = false }
-            return 30
+            guard !Task.isCancelled, selected?.id == channel.id else { return .gone }
+            if playlistIsOld { await loadHistory(channel) }
+            // Don't leave the playlist spinning after a failed request.
+            historyLoading = false
+            updateDisplay(channel, announce: announce)
+            return .staleOrFailed
         }
+        guard !Task.isCancelled, selected?.id == channel.id else { return .gone }
+
+        lastCurrentSuccess = .now
+        let changed = answer.song?.id != currentSong?.id
+        currentSong = answer.song
+        if changed || historyLoading || playlistIsOld {
+            await loadHistory(channel)
+            guard !Task.isCancelled, selected?.id == channel.id else { return .gone }
+        }
+        updateDisplay(channel, announce: announce)
+
+        if let song = answer.song, isStale(song) { return .staleOrFailed }
+        // The API tells us when the song ends, so we check right after that.
+        let wait = (answer.nextUpdate ?? answer.song?.end).map { $0.timeIntervalSinceNow + 3 } ?? 30
+        return .fresh(wait: min(max(wait, Poll.minInterval), Poll.maxInterval))
     }
 
+    private var playlistIsOld: Bool {
+        playlistLoadedAt.map { Date.now.timeIntervalSince($0) > Poll.playlistMaxAge } ?? true
+    }
+
+    /// A song is stale once it ended over a minute ago, once the playlist has a newer song, or
+    /// when the current-song API hasn't answered for two minutes while playing.
+    private func isStale(_ song: Song, now: Date = .now) -> Bool {
+        if let end = song.end, end.addingTimeInterval(Poll.endGrace) < now { return true }
+        if let start = song.start, let newest = playlistSongs.last, let newestStart = newest.start,
+           newestStart > start, newestStart.addingTimeInterval(Poll.playlistGrace) < now,
+           !Self.sameSong(newest, song) {
+            return true
+        }
+        if let since = pollingSince {
+            let last = max(lastCurrentSuccess ?? since, since)
+            if now.timeIntervalSince(last) > Poll.silenceLimit { return true }
+        }
+        return false
+    }
+
+    /// Shows the current song while it's fresh and the station otherwise, in the window and in
+    /// Control Center. Rebuilds the playlist when the shown song changes.
+    private func updateDisplay(_ channel: Channel, announce: Bool) {
+        let shown = currentSong.flatMap { isStale($0) ? nil : $0 }
+        guard shown?.id != nowPlaying?.id else { return }
+        nowPlaying = shown
+        player.updateNowPlaying(song: shown, channel: channel)
+        if let shown, shown.id != lastAnnouncedID {
+            if announce, notificationsEnabled, player.isPlaying {
+                Notifier.post(song: shown, channel: channel)
+            }
+            lastAnnouncedID = shown.id
+        }
+        rebuildHistory()
+    }
+
+    /// Loads the playlist. On failure the list already shown stays.
     private func loadHistory(_ channel: Channel) async {
         guard let url = channel.playlistURL else { return }
         let songs = try? await API.history(from: url)
@@ -268,19 +375,29 @@ final class RadioStore: ObservableObject {
             historyLoading = false
             return
         }
+        playlistSongs = songs
+        playlistLoadedAt = .now
+        rebuildHistory()
+    }
+
+    /// The playlist newest first, without the song shown above it.
+    private func rebuildHistory() {
         let current = nowPlaying
-        let newHistory = songs
-            .filter { song in
-                guard let current else { return true }
-                return !(song.title.caseInsensitiveCompare(current.title) == .orderedSame
-                         && song.artist.caseInsensitiveCompare(current.artist) == .orderedSame)
-            }
+        let newHistory = playlistSongs
+            .filter { song in current.map { !Self.sameSong(song, $0) } ?? true }
             .sorted { ($0.start ?? .distantPast) > ($1.start ?? .distantPast) }
+        let unchanged = newHistory == history && !historyLoading
+        guard !unchanged else { return }
         withTransaction(Transaction(animation: nil)) {
             history = newHistory
             historyRevision &+= 1
             historyLoading = false
         }
+    }
+
+    private static func sameSong(_ a: Song, _ b: Song) -> Bool {
+        a.title.caseInsensitiveCompare(b.title) == .orderedSame
+            && a.artist.caseInsensitiveCompare(b.artist) == .orderedSame
     }
 }
 

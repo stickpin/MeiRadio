@@ -8,14 +8,27 @@ enum API {
         return URLSession(configuration: config)
     }()
 
+    /// For the current song and the playlist: a hard 10 s limit on the whole request, no local
+    /// cache, and a no-cache header. current.json is served with "Cache-Control: max-age=3600,
+    /// public", which would let any cache on the way hold an old song for an hour.
+    private static let liveSession: URLSession = {
+        let config = URLSessionConfiguration.default
+        config.timeoutIntervalForRequest = 10
+        config.timeoutIntervalForResource = 10
+        config.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        config.urlCache = nil
+        config.httpAdditionalHeaders = ["Cache-Control": "no-cache", "Pragma": "no-cache"]
+        return URLSession(configuration: config)
+    }()
+
     private static let isoFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
         return formatter
     }()
 
-    static func fetch<T: Decodable>(_ type: T.Type, from url: URL) async throws -> T {
-        let (data, response) = try await session.data(from: url)
+    static func fetch<T: Decodable>(_ type: T.Type, from url: URL, live: Bool = false) async throws -> T {
+        let (data, response) = try await (live ? liveSession : session).data(from: url)
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
             throw URLError(.badServerResponse)
         }
@@ -45,7 +58,7 @@ enum API {
 
     /// The song on air now, plus the time the API says to check again.
     static func current(from url: URL) async throws -> (song: Song?, nextUpdate: Date?) {
-        let dto = try await fetch(CurrentDTO.self, from: url)
+        let dto = try await fetch(CurrentDTO.self, from: url, live: true)
         let title = NameCase.title(clean(dto.mediaItem?.title ?? dto.title ?? ""))
         let artist = NameCase.artist(clean(dto.mediaItem?.artist ?? dto.artist ?? ""))
         let next = date(dto.nextUpdate)
@@ -62,7 +75,7 @@ enum API {
 
     /// Songs played in roughly the last hour, oldest first.
     static func history(from url: URL) async throws -> [Song] {
-        let dto = try await fetch(PlaylistDTO.self, from: url)
+        let dto = try await fetch(PlaylistDTO.self, from: url, live: true)
         let songs = (dto.playlist?.songs ?? []).compactMap { item -> Song? in
             guard let s = item.value, let rawTitle = s.title else { return nil }
             let title = NameCase.title(clean(rawTitle))
