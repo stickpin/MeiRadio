@@ -39,9 +39,15 @@ struct SidebarView: View {
                                          isSearching: isSearching) { toggle(source) }
                                 .id(SourceHeader.id(source))
                             if isOpen {
-                                ForEach(store.channels(in: source)) { channel in
-                                    row(channel, key: Self.key(source.id, channel))
-                                        .transition(.opacity.combined(with: .move(edge: .top)))
+                                ForEach(Self.parts(store.channels(in: source))) { part in
+                                    if let group = part.group {
+                                        GroupTitle(text: group.title)
+                                            .transition(.opacity.combined(with: .move(edge: .top)))
+                                    }
+                                    ForEach(part.channels) { channel in
+                                        row(channel, key: Self.key(source.id, channel))
+                                            .transition(.opacity.combined(with: .move(edge: .top)))
+                                    }
                                 }
                             }
                         }
@@ -94,6 +100,26 @@ struct SidebarView: View {
 
     private var isSearching: Bool { !store.searchText.isEmpty }
 
+    /// A run of channels under one group title (or without a title, for radios without groups).
+    private struct Part: Identifiable {
+        let group: ChannelGroup?
+        let channels: [Channel]
+        var id: String { group?.rawValue ?? "all" }
+    }
+
+    /// Splits a section's channels (already in group order) into its groups.
+    private static func parts(_ channels: [Channel]) -> [Part] {
+        var parts: [Part] = []
+        var start = channels.startIndex
+        while start < channels.endIndex {
+            let group = channels[start].group
+            let end = channels[start...].firstIndex { $0.group != group } ?? channels.endIndex
+            parts.append(Part(group: group, channels: Array(channels[start..<end])))
+            start = end
+        }
+        return parts
+    }
+
     private func isExpanded(_ source: RadioSource) -> Bool {
         store.expandedSources.contains(source.id) || isSearching
     }
@@ -108,7 +134,9 @@ struct SidebarView: View {
         // list is scrolled near its end, the scroll view would jump to the new end in one go.
         // So keep the height for the length of the animation with extra space at the bottom,
         // scroll to where the list has to end up in step with the rows, then drop the space.
-        let removed = CGFloat(store.channels(in: source).count) * Self.rowHeight
+        let parts = Self.parts(store.channels(in: source))
+        let removed = CGFloat(parts.reduce(0) { $0 + $1.channels.count }) * Self.rowHeight
+            + CGFloat(parts.filter { $0.group != nil }.count) * GroupTitle.height
         var instant = Transaction()
         instant.disablesAnimations = true
         withTransaction(instant) { collapseSlack = removed }
@@ -197,7 +225,7 @@ private struct ScrollProbeView: NSViewRepresentable {
 
 /// A section title in the style of the native sidebar's section headers.
 private struct SectionTitle: View {
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         Text(text)
@@ -205,6 +233,22 @@ private struct SectionTitle: View {
             .foregroundStyle(.secondary)
             .padding(.horizontal, 6)
             .frame(maxWidth: .infinity, minHeight: 20, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The title of a group of channels inside a radio's section (e.g. "Decades").
+private struct GroupTitle: View {
+    static let height: CGFloat = 24
+    let text: String
+
+    var body: some View {
+        Text(text.uppercased())
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .padding(.horizontal, 6)
+            .padding(.top, 4)
+            .frame(maxWidth: .infinity, minHeight: Self.height, maxHeight: Self.height, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -240,7 +284,9 @@ private struct SourceHeader: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help(isSearching ? source.name : (isExpanded ? "Hide \(source.name)" : "Show \(source.name)"))
+        .help(isSearching ? source.name
+              : (isExpanded ? String(localized: "Hide \(source.name)", comment: "Tooltip of a radio's section header")
+                            : String(localized: "Show \(source.name)", comment: "Tooltip of a radio's section header")))
         .accessibilityAddTraits(.isHeader)
         .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
     }

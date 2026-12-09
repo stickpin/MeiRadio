@@ -21,6 +21,11 @@
 		C4A1E2B37D9F4A60B1E5C115 /* NameCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3B9D21F04C4B8A9A6D2115 /* NameCase.swift */; };
 		D5B2F3C48E0A5B71C2F6D116 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4C0E32A15D5C9BAB7E3116 /* ImageCache.swift */; };
 		78579F34F510538E27A15302 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B6845EF9D6D0093A0394C43 /* Assets.xcassets */; };
+		A1B2C3D4E5F60718293A4B01 /* NRJSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B02 /* NRJSource.swift */; };
+		A1B2C3D4E5F60718293A4B03 /* BobSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B04 /* BobSource.swift */; };
+		A1B2C3D4E5F60718293A4B05 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */; };
+		A1B2C3D4E5F60718293A4B07 /* BobStations.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B08 /* BobStations.json */; };
+		A1B2C3D4E5F60718293A4B09 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +44,11 @@
 		FFE227FFCC876C35CA560036 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		0B6845EF9D6D0093A0394C43 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D116B4EECC28EA0ABC228880 /* MeiRadio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeiRadio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D4E5F60718293A4B02 /* NRJSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NRJSource.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B04 /* BobSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BobSource.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B08 /* BobStations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BobStations.json; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -76,6 +86,11 @@
 				5A1E0C3F7D2B4A6E9C1F0B02 /* MiniPlayer.swift */,
 				15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */,
 				FFE227FFCC876C35CA560036 /* SidebarView.swift */,
+				A1B2C3D4E5F60718293A4B02 /* NRJSource.swift */,
+				A1B2C3D4E5F60718293A4B04 /* BobSource.swift */,
+				A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */,
+				A1B2C3D4E5F60718293A4B08 /* BobStations.json */,
+				A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */,
 				0B6845EF9D6D0093A0394C43 /* Assets.xcassets */,
 			);
 			path = MeiRadio;
@@ -131,6 +146,7 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
 			);
 			mainGroup = 2B731CEFC6751AAE0EC69B98;
 			productRefGroup = 86024CAD1E83101D97359D73 /* Products */;
@@ -148,6 +164,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				78579F34F510538E27A15302 /* Assets.xcassets in Resources */,
+				A1B2C3D4E5F60718293A4B09 /* InfoPlist.xcstrings in Resources */,
+				A1B2C3D4E5F60718293A4B07 /* BobStations.json in Resources */,
+				A1B2C3D4E5F60718293A4B05 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -171,6 +190,8 @@
 				5A1E0C3F7D2B4A6E9C1F0B01 /* MiniPlayer.swift in Sources */,
 				640335FB323F1E1565EE002E /* RadioStore.swift in Sources */,
 				9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */,
+				A1B2C3D4E5F60718293A4B03 /* BobSource.swift in Sources */,
+				A1B2C3D4E5F60718293A4B01 /* NRJSource.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -236,7 +257,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -263,7 +284,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.2.1;
+				MARKETING_VERSION = 1.3.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

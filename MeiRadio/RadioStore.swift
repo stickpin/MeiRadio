@@ -122,6 +122,10 @@ final class RadioStore: ObservableObject {
         player.onStreamMarker = { [weak self] marker, isFirst in
             self?.streamMarkerChanged(marker, isFirst: isFirst)
         }
+        player.onFailure = { [weak self] in
+            guard let self, self.selected?.source.kind == .bob else { return }
+            Task { await self.refreshBobStations(force: false) }
+        }
         player.onNext = { [weak self] in self?.step(1) }
         player.onPrevious = { [weak self] in self?.step(-1) }
     }
@@ -132,8 +136,9 @@ final class RadioStore: ObservableObject {
         channels.filter { favorites.contains($0.id) && matchesSearch($0) }.sorted(by: Self.byName)
     }
 
+    /// A radio's channels in sidebar order: by group, then by name.
     func channels(in source: RadioSource) -> [Channel] {
-        channels.filter { $0.sourceID == source.id && matchesSearch($0) }.sorted(by: Self.byName)
+        channels.filter { $0.sourceID == source.id && matchesSearch($0) }.sorted(by: Self.bySection)
     }
 
     func channelCount(in source: RadioSource) -> Int {
@@ -148,7 +153,7 @@ final class RadioStore: ObservableObject {
     private var playOrder: [Channel] {
         let favs = channels.filter { favorites.contains($0.id) }.sorted(by: Self.byName)
         let rest = RadioSource.all.flatMap { source in
-            channels.filter { $0.sourceID == source.id && !favorites.contains($0.id) }.sorted(by: Self.byName)
+            channels.filter { $0.sourceID == source.id && !favorites.contains($0.id) }.sorted(by: Self.bySection)
         }
         return favs + rest
     }
@@ -159,6 +164,13 @@ final class RadioStore: ObservableObject {
         case .orderedDescending: return false
         case .orderedSame: return a.sourceID < b.sourceID
         }
+    }
+
+    static func bySection(_ a: Channel, _ b: Channel) -> Bool {
+        let groupA = a.group?.order ?? 0, groupB = b.group?.order ?? 0
+        if groupA != groupB { return groupA < groupB }
+        if a.rank != b.rank { return a.rank < b.rank }
+        return byName(a, b)
     }
 
     private func matchesSearch(_ channel: Channel) -> Bool {
@@ -199,7 +211,7 @@ final class RadioStore: ObservableObject {
         let loaded = results.flatMap(\.channels)
         var errors = results.compactMap { r in r.error.map { "\(r.name): \($0)" } }
         if loaded.isEmpty && errors.isEmpty {
-            errors.append("No stations were returned.")
+            errors.append(String(localized: "No stations were returned."))
         }
 
         channels = loaded
@@ -208,12 +220,43 @@ final class RadioStore: ObservableObject {
         ImageCache.shared.prefetch(loaded.compactMap(\.coverURL))
         loadError = errors.isEmpty ? nil : errors.joined(separator: "\n")
 
+        refreshBobStationsIfDue()
+
         if selected == nil {
             let last = defaults.string(forKey: Keys.lastChannel)
             let start = channels.first { $0.id == last }
                 ?? favoriteChannels.first
                 ?? channels.first { $0.isDefault }
             if let start { select(start, autoplay: true) }
+        }
+    }
+
+    /// Radio BOB!'s station list is stored; build it again in the background once a week.
+    private func refreshBobStationsIfDue() {
+        Task {
+            guard await BobCatalog.shared.isDue else { return }
+            await refreshBobStations(force: true)
+        }
+    }
+
+    /// Builds Radio BOB!'s station list again and swaps it in, keeping the selection.
+    /// Without `force` it runs at most once an hour (it's called when a stream fails).
+    private func refreshBobStations(force: Bool) async {
+        guard let source = RadioSource.all.first(where: { $0.kind == .bob }),
+              let stations = try? await BobCatalog.shared.refresh(force: force) else { return }
+        let fresh = BobSource.channels(from: stations, source: source)
+        guard !fresh.isEmpty else { return }
+        let others = channels.filter { $0.sourceID != source.id }
+        let old = channels.filter { $0.sourceID == source.id }
+        guard Set(fresh) != Set(old) else { return }
+        channels = others + fresh
+        ImageCache.shared.prefetch(fresh.compactMap(\.coverURL))
+        // The playing station changed (a new stream address): switch to the new one.
+        if let current = selected, current.sourceID == source.id,
+           let updated = fresh.first(where: { $0.id == current.id }), updated != current {
+            let wasPlaying = player.isPlaying
+            selected = nil
+            select(updated, autoplay: wasPlaying)
         }
     }
 
@@ -246,7 +289,7 @@ final class RadioStore: ObservableObject {
         guessedCovers = [:]
         coverGuessesTried = []
         history = []
-        historyLoading = channel.playlistURL != nil
+        historyLoading = channel.hasPlaylist
         let wasPlaying = player.isPlaying
         if autoplay || wasPlaying { player.play(url: channel.streamURL) }
         player.updateNowPlaying(song: nil, channel: channel)
@@ -373,14 +416,14 @@ final class RadioStore: ObservableObject {
 
     /// Fetches the current song (and the playlist when needed), then updates what's shown.
     private func refresh(_ channel: Channel, announce: Bool) async -> PollResult {
-        guard let url = channel.currentURL else {
+        guard channel.hasSongData else {
             await loadHistory(channel)
             return .fresh(wait: Poll.maxInterval)
         }
         let answer: (song: Song?, nextUpdate: Date?)
         lastRequestAt = .now
         do {
-            answer = try await API.current(from: url)
+            answer = try await API.current(for: channel)
         } catch {
             guard !Task.isCancelled, selected?.id == channel.id else { return .gone }
             if playlistIsOld { await loadHistory(channel) }
@@ -505,7 +548,8 @@ final class RadioStore: ObservableObject {
     /// is heard, the stream's own text until the JSON catches up, an ad, or nil for the station.
     private func streamSong(for marker: StreamMarker, channel: Channel) -> Song? {
         if marker.isAd {
-            return Song(id: "ad|\(channel.id)", title: "Advertisement",
+            return Song(id: "ad|\(channel.id)",
+                        title: String(localized: "Advertisement", comment: "Shown as the song title while the stream plays an ad"),
                         artist: "\(channel.source.name) \(channel.title)",
                         start: nil, end: nil, artURL: nil, appleMusicURL: nil, isAd: true)
         }
@@ -554,7 +598,7 @@ final class RadioStore: ObservableObject {
     /// Looks for the marker's cover on NRJ's image server, once per marker, and shows it when
     /// it loads. Covers there are named "artist-title.jpg" in lowercase with underscores.
     private func guessCover(for marker: StreamMarker) {
-        guard !marker.isAd, coverGuessesTried.insert(marker.raw).inserted,
+        guard selected?.source.isNRJ == true, !marker.isAd, coverGuessesTried.insert(marker.raw).inserted,
               let url = Self.coverURL(artist: marker.artist, title: marker.title) else { return }
         let channelID = selected?.id
         Task { [weak self] in
@@ -637,8 +681,8 @@ final class RadioStore: ObservableObject {
 
     /// Loads the playlist. On failure the list already shown stays.
     private func loadHistory(_ channel: Channel) async {
-        guard let url = channel.playlistURL else { return }
-        let songs = try? await API.history(from: url)
+        guard channel.hasPlaylist else { return }
+        let songs = try? await API.history(for: channel)
         guard !Task.isCancelled, selected?.id == channel.id else { return }
         guard let songs else {
             historyLoading = false

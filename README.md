@@ -4,7 +4,11 @@
 
 <h1 align="center">MeiRadio</h1>
 
-<p align="center">A small macOS radio player for the Nostalgie and Energy (NRG) web radios.</p>
+<p align="center">A small macOS radio player for the Nostalgie, Energy (NRJ) and Radio BOB! web radios.</p>
+
+<p align="center">
+  <img src="docs/screenshots/main.png" width="760" alt="MeiRadio playing Radio BOB! Classic Rock">
+</p>
 
 ## Download
 
@@ -12,9 +16,9 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 
 ## Features
 
-- All 72 channels from the Nostalgie and Energy configs, grouped by radio and sorted by name.
+- Three radios: every Nostalgie and Energy channel, and all Radio BOB! streams (live, decades, genres and artists, grouped like on their website). Each radio is a section in the sidebar that you can open and close.
 - Favorites on top, sorted by name.
-- Station icons from each channel's `streamCover`, with a blue (Nostalgie) or red (Energy) dot.
+- Station icons, with a blue (Nostalgie), red (Energy) or orange (Radio BOB!) dot.
 - Now playing: the current song with cover art and progress, refreshed when the song ends.
 - In sync with what you hear: the song changes when it actually starts in your speakers, using the song markers inside the stream (the station's song data runs up to a minute ahead of the audio). Ads show as "Advertisement", and the playlist only lists songs you've already heard.
 - Last-hour history, with links to Apple Music.
@@ -23,6 +27,12 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 - Keep Window on Top (pin button in the toolbar, or the Window menu). Off by default, remembered between launches.
 - Mini player: just the now-playing header in a small window (toolbar button, or Window > Mini Player, ⇧⌘M). The player stays in the same place on screen when you switch, and MeiRadio reopens in the mini player if you quit in it.
 - Search across channels.
+- English and German: MeiRadio follows the language of your Mac. Station and song names are shown as the stations send them.
+- The About window thanks the stations and links to their websites.
+
+<p align="center">
+  <img src="docs/screenshots/mini.png" width="560" alt="The mini player">
+</p>
 
 ## Requirements
 
@@ -68,11 +78,14 @@ The app is not signed with a Developer ID, so macOS may refuse to open it after 
 
 ## Stations
 
-The radios are defined in `RadioSource.all` in `MeiRadio/Models.swift`. Each entry points to a config file on `api.nrjnet.de`; every channel in it is loaded automatically.
+The radios are defined in `RadioSource.all` in `MeiRadio/Models.swift`. Each radio has its own source adapter that maps the station's data to the same channels and songs:
+
+- Nostalgie and Energy (`NRJSource.swift`): each radio points to a config file listing every channel, which is loaded automatically.
+- Radio BOB! (`BobSource.swift`): the station list is built from the Radio BOB! website, kept on disk and refreshed in the background at most once a week (or when a stream fails). A copy ships inside the app, so the list is there at once on the first launch.
 
 ## Disclaimer
 
-MeiRadio is an unofficial personal project. It is not affiliated with or endorsed by NRJ. The streams, artwork and song metadata belong to their respective owners.
+MeiRadio is an unofficial personal project. It is not affiliated with or endorsed by NRJ, ENERGY, NOSTALGIE or RADIO BOB!. All streams, names, logos, artwork and song metadata belong to the stations and their respective owners. Thank you to [ENERGY](https://www.energy.de), [NOSTALGIE](https://nostalgie-radio.de) and [RADIO BOB!](https://www.radiobob.de) for the music.
 
 ---
 

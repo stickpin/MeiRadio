@@ -15,6 +15,8 @@ final class AudioPlayer: ObservableObject {
     }
 
     var onNext: (() -> Void)?
+    /// Called when the stream fails or stalls (before the automatic reconnect).
+    var onFailure: (() -> Void)?
     var onPrevious: (() -> Void)?
     /// Called on the main actor when the song marker inside the stream changes, at the moment
     /// that part of the audio is heard (AVPlayer delivers ICY metadata in playback time).
@@ -141,6 +143,7 @@ final class AudioPlayer: ObservableObject {
 
     private func scheduleReconnect() {
         guard isPlaying, reconnectTask == nil, let url = currentURL else { return }
+        onFailure?()
         reconnectTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 5_000_000_000)
             guard let self, !Task.isCancelled else { return }

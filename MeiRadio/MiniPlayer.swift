@@ -418,6 +418,57 @@ enum WindowSwitchTestHooks {
                 window?.setFrameOrigin(NSPoint(x: parts[0], y: parts[1]))
             }
         }
+        // Saves the shown window (title bar included) at 2x as a PNG; `object` is the file path.
+        center.addObserver(forName: .init("local.meiradio.debug.snapshot"), object: nil, queue: .main) { note in
+            guard let path = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                let windows = PlayerWindows.shared
+                guard let window = windows.isMini ? windows.miniWindow : windows.mainWindow,
+                      let frameView = window.contentView?.superview else { return }
+                let data = windowServerImage(window) ?? snapshot(frameView, cornerRadius: 16)
+                try? data?.write(to: URL(fileURLWithPath: path))
+            }
+        }
+    }
+
+    /// The window as the window server draws it (with its shadow), at the screen's scale.
+    /// CGWindowListCreateImage is unavailable to Swift in the current SDK, so it is looked up
+    /// at run time; an app may capture its own windows without screen recording permission.
+    @MainActor
+    private static func windowServerImage(_ window: NSWindow) -> Data? {
+        typealias Capture = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+        guard let handle = dlopen(nil, RTLD_NOW), let symbol = dlsym(handle, "CGWindowListCreateImage") else { return nil }
+        let capture = unsafeBitCast(symbol, to: Capture.self)
+        // kCGWindowListOptionIncludingWindow, kCGWindowImageBestResolution
+        guard let image = capture(.null, 1 << 3, UInt32(window.windowNumber), 1 << 3)?.takeRetainedValue() else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+    }
+
+    @MainActor
+    private static func snapshot(_ view: NSView, cornerRadius: CGFloat) -> Data? {
+        let size = view.bounds.size
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2),
+                                         pixelsHigh: Int(size.height * 2), bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return nil }
+        rep.size = size
+        view.cacheDisplay(in: view.bounds, to: rep)
+        // Round the corners like the window on screen.
+        let image = NSImage(size: size)
+        image.addRepresentation(rep)
+        guard let out = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: rep.pixelsWide,
+                                         pixelsHigh: rep.pixelsHigh, bitsPerSample: 8,
+                                         samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        else { return nil }
+        out.size = size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: out)
+        NSBezierPath(roundedRect: NSRect(origin: .zero, size: size), xRadius: cornerRadius, yRadius: cornerRadius).addClip()
+        rep.draw(in: NSRect(origin: .zero, size: size))
+        NSGraphicsContext.restoreGraphicsState()
+        return out.representation(using: .png, properties: [:])
     }
 }
 #endif

@@ -98,15 +98,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
     }
 }
 
-/// The standard About window, showing only "Version x.y.z" (no build number in brackets).
+/// The standard About window, showing only "Version x.y.z" (no build number in brackets),
+/// with a thank-you to the stations and links to their websites.
 enum AboutPanel {
     private static weak var window: NSWindow?
+
+    private static func credits() -> NSAttributedString {
+        let center = NSMutableParagraphStyle()
+        center.alignment = .center
+        let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+        let base: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: center,
+                                                   .foregroundColor: NSColor.labelColor]
+        let thanks = String(localized: "Thank you to ENERGY, NOSTALGIE and RADIO BOB! for the music. MeiRadio is an unofficial player; all streams, names and logos belong to the stations.",
+                            comment: "About window credits")
+        let text = NSMutableAttributedString(string: thanks + "\n\n", attributes: base)
+        let order = ["nrj-energy-de", "nrj-nostalgie-de", "radio-bob"]
+        let sites = order.compactMap { id in RadioSource.all.first { $0.id == id }?.website }
+        for (index, site) in sites.enumerated() {
+            if index > 0 { text.append(NSAttributedString(string: "  ·  ", attributes: base)) }
+            var host = site.host ?? site.absoluteString
+            if host.hasPrefix("www.") { host.removeFirst(4) }
+            var link = base
+            link[.link] = site
+            text.append(NSAttributedString(string: host, attributes: link))
+        }
+        return text
+    }
 
     static func show(aboveOtherApps: Bool) {
         let before = Set(NSApp.windows.map(ObjectIdentifier.init))
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         // An empty build version hides the "(…)" after the version.
-        NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: version, .version: ""])
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: version, .version: "",
+                                                      .credits: credits()])
         if window == nil {
             window = NSApp.windows.first { !before.contains(ObjectIdentifier($0)) }
         }

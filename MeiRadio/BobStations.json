@@ -1,0 +1,677 @@
+{
+  "stations" : [
+    {
+      "group" : "live",
+      "id" : "bob-national",
+      "logo" : "https://images.radiobob.de/files/2026-05/livestream_national_schrift.jpg",
+      "rank" : 0,
+      "station" : "69",
+      "stream" : "https://streams.radiobob.de/bob-national/mp3-192/",
+      "title" : "Livestream National"
+    },
+    {
+      "group" : "live",
+      "id" : "bob-shlive",
+      "logo" : "https://images.radiobob.de/files/2026-05/livestream_sh_schrift.jpg",
+      "rank" : 1,
+      "station" : "110",
+      "stream" : "https://streams.radiobob.de/bob-shlive/mp3-192/",
+      "title" : "Livestream Schleswig-Holstein"
+    },
+    {
+      "group" : "live",
+      "id" : "bob-live",
+      "logo" : "https://images.radiobob.de/files/2026-05/livestream_hessen_schrift.jpg",
+      "rank" : 1,
+      "station" : "9",
+      "stream" : "https://streams.radiobob.de/bob-live/mp3-192/",
+      "title" : "Livestream Hessen"
+    },
+    {
+      "group" : "live",
+      "id" : "live-nrw-mitte",
+      "logo" : "https://images.radiobob.de/files/2026-05/livestream_nrw_schrift.jpg",
+      "rank" : 1,
+      "station" : "415",
+      "stream" : "https://streams.radiobob.de/live-nrw-mitte/mp3-192/",
+      "title" : "Livestream NRW"
+    },
+    {
+      "detail" : "Die Rockmusik differenziert sich, Glamrock ist die Musikrichtung der Stunde und Heavy Metal und Punk nehmen ihre Anfänge.",
+      "group" : "decades",
+      "id" : "70errock",
+      "logo" : "https://images.radiobob.de/files/2025-05/70er_rock_schrift.jpg",
+      "rank" : 0,
+      "station" : "665",
+      "stream" : "https://streams.radiobob.de/70errock/mp3-192/",
+      "title" : "70er Rock"
+    },
+    {
+      "detail" : "Hardrock-Hymnen, Hairmetal und Stadionrock.",
+      "group" : "decades",
+      "id" : "bob-80srock",
+      "logo" : "https://images.radiobob.de/files/2025-05/80er_rock_schrift.jpg",
+      "rank" : 0,
+      "station" : "97",
+      "stream" : "https://streams.radiobob.de/bob-80srock/mp3-192/",
+      "title" : "80er Rock"
+    },
+    {
+      "detail" : "die beste Rockmusik aus einem Jahrzehnt",
+      "group" : "decades",
+      "id" : "bob-90srock",
+      "logo" : "https://images.radiobob.de/files/2025-05/90er_rock_schrift.jpg",
+      "rank" : 0,
+      "station" : "98",
+      "stream" : "https://streams.radiobob.de/bob-90srock/mp3-192/",
+      "title" : "90er Rock"
+    },
+    {
+      "detail" : "Die Jahrtausendwende bringt auch jede Menge frischen Sound in die Rockmusik - hier könnt Ihr dem Ganzen 24/7 lauschen",
+      "group" : "decades",
+      "id" : "2000er",
+      "logo" : "https://images.radiobob.de/files/2025-05/2000er_rock_schrift.jpg",
+      "rank" : 0,
+      "station" : "565",
+      "stream" : "https://streams.radiobob.de/2000er/mp3-192/",
+      "title" : "2000er Rock"
+    },
+    {
+      "detail" : "24/7 nur den besten Sound",
+      "group" : "genres",
+      "id" : "bob-alternative",
+      "logo" : "https://images.radiobob.de/files/2025-05/alternative_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "15",
+      "stream" : "https://streams.radiobob.de/bob-alternative/mp3-192/",
+      "title" : "Alternative Rock"
+    },
+    {
+      "detail" : "musikalische Perlen für Euch",
+      "group" : "genres",
+      "id" : "bob-bestofrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/best_of_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "96",
+      "stream" : "https://streams.radiobob.de/bob-bestofrock/mp3-192/",
+      "title" : "Best of Rock"
+    },
+    {
+      "detail" : "ein Genre mit vielen Facetten",
+      "group" : "genres",
+      "id" : "blues",
+      "logo" : "https://images.radiobob.de/files/2025-05/blues_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "557",
+      "stream" : "https://streams.radiobob.de/blues/mp3-192/",
+      "title" : "Blues"
+    },
+    {
+      "detail" : "In diesem Stream zeigen wir Euch, dass da mehr von der Insel gekommen ist als Oasis und Blur!",
+      "group" : "genres",
+      "id" : "bob-britpop",
+      "logo" : "https://images.radiobob.de/files/2025-05/britpop_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "695",
+      "stream" : "https://streams.radiobob.de/bob-britpop/mp3-192/",
+      "title" : "Britpop"
+    },
+    {
+      "detail" : "Jetzt den Stream starten für wirklich gute & rockige Weihnachtsmusik. Hier herrscht Last Christmas freie-Zone!",
+      "group" : "genres",
+      "id" : "bob-christmas",
+      "logo" : "https://images.radiobob.de/files/2025-05/christmas_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "76",
+      "stream" : "https://streams.radiobob.de/bob-christmas/mp3-192/",
+      "title" : "Christmas Rock"
+    },
+    {
+      "detail" : "der beste Rock der 60er, 70er & 80er",
+      "group" : "genres",
+      "id" : "bob-classicrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/classic_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "16",
+      "stream" : "https://streams.radiobob.de/bob-classicrock/mp3-192/",
+      "title" : "Classic Rock"
+    },
+    {
+      "detail" : "hier geht Ihr auf eine Zeitreise",
+      "group" : "genres",
+      "id" : "collegerock",
+      "logo" : "https://images.radiobob.de/files/2025-05/college_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "634",
+      "stream" : "https://streams.radiobob.de/collegerock/mp3-192/",
+      "title" : "College Rock"
+    },
+    {
+      "detail" : "die perfekte Mischung von treibenden E-Gitarren und lässigen Country-Elementen!",
+      "group" : "genres",
+      "id" : "country",
+      "logo" : "https://images.radiobob.de/files/2025-05/country_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "567",
+      "stream" : "https://streams.radiobob.de/country/mp3-192/",
+      "title" : "Country"
+    },
+    {
+      "detail" : "Für die ganz hartgesottenen unter Euch",
+      "group" : "genres",
+      "id" : "deathmetal",
+      "logo" : "https://images.radiobob.de/files/2025-05/death_metal_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "511",
+      "stream" : "https://streams.radiobob.de/deathmetal/mp3-192/",
+      "title" : "Death Metal"
+    },
+    {
+      "detail" : "24/7 nur den besten Sound",
+      "group" : "genres",
+      "id" : "bob-deutsch",
+      "logo" : "https://images.radiobob.de/files/2025-05/deutschrock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "81",
+      "stream" : "https://streams.radiobob.de/bob-deutsch/mp3-192/",
+      "title" : "Deutschrock"
+    },
+    {
+      "detail" : "Schon seit Jahrzehnten gibt es die verschiedensten Spielarten von Rock und elektronischer Musik. Erlebt in diesem Stream, welch unglaubliche Vielfalt das Genre hat!",
+      "group" : "genres",
+      "id" : "electrorock",
+      "logo" : "https://images.radiobob.de/files/2025-05/electro_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "744",
+      "stream" : "https://streams.radiobob.de/electrorock/mp3-192/",
+      "title" : "Electro Rock"
+    },
+    {
+      "detail" : "Packende, tiefgründige Lyrics treffen auf Alternative Rock, Pop-Punk und Core.",
+      "group" : "genres",
+      "id" : "emo",
+      "logo" : "https://images.radiobob.de/files/2025-05/emo_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "644",
+      "stream" : "https://streams.radiobob.de/emo/mp3-192/",
+      "title" : "Emo"
+    },
+    {
+      "detail" : "Festivalstimmung 365 Tage im Jahr",
+      "group" : "genres",
+      "id" : "bob-festival",
+      "logo" : "https://images.radiobob.de/files/2025-05/festival_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "105",
+      "stream" : "https://streams.radiobob.de/bob-festival/mp3-192/",
+      "title" : "Festival"
+    },
+    {
+      "detail" : "Rund um die Uhr nur mit den besten Acts, die in den letzten Jahrzehnten den Ring gerockt haben! Und: Spannende Infos, News und Beiträge aus dem Rock am Ring-Kosmos.",
+      "group" : "genres",
+      "id" : "rockamring",
+      "logo" : "https://images.radiobob.de/files/2025-05/rock_am_ring_radio_schrift_2.jpg",
+      "rank" : 0,
+      "station" : "797",
+      "stream" : "https://streams.radiobob.de/rockamring/mp3-192/",
+      "title" : "Rock am Ring Radio"
+    },
+    {
+      "detail" : "Folk Rock ist die perfekte Symbiose aus Tradition, Moderne und unserem geliebten Gitarrensound. Entdeckt eines der vielfältigsten Genres überhaupt hier im Stream!",
+      "group" : "genres",
+      "id" : "folkrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/folk_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "687",
+      "stream" : "https://streams.radiobob.de/folkrock/mp3-192/",
+      "title" : "Folk Rock"
+    },
+    {
+      "detail" : "Der perfekte Soundtrack zum Zocken – mit einer großartigen Mischung aus dem Rock-, Punk- und Metalbereich!",
+      "group" : "genres",
+      "id" : "gamingrock",
+      "logo" : "https://images.radiobob.de/files/2026-01/gaming_rock_schrift.jpg",
+      "rank" : 0,
+      "station" : "842",
+      "stream" : "https://streams.radiobob.de/gamingrock/mp3-192/",
+      "title" : "Gaming Rock"
+    },
+    {
+      "detail" : "Anhänger der \"Schwarze Szene\" kommen hier auf ihre Kosten",
+      "group" : "genres",
+      "id" : "gothic",
+      "logo" : "https://images.radiobob.de/files/2025-05/gothic_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "235",
+      "stream" : "https://streams.radiobob.de/gothic/mp3-192/",
+      "title" : "Gothic"
+    },
+    {
+      "detail" : "Hier gibt sich das Who-is-Who der Rock- und Metal-Gitarristen die Klampfe in die Hand. Ein Stream für alle Fans der elektrisch verstärkten Saiten!",
+      "group" : "genres",
+      "id" : "guitarheroes",
+      "logo" : "https://images.radiobob.de/files/2025-05/guitar_heroes_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "776",
+      "stream" : "https://streams.radiobob.de/guitarheroes/mp3-192/",
+      "title" : "Guitar Heroes"
+    },
+    {
+      "detail" : "holt Euch ein Lebensgefühl wieder",
+      "group" : "genres",
+      "id" : "bob-grunge",
+      "logo" : "https://images.radiobob.de/files/2025-05/grunge_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "102",
+      "stream" : "https://streams.radiobob.de/bob-grunge/mp3-192/",
+      "title" : "Grunge"
+    },
+    {
+      "detail" : "ein perfekter Mix zum Headbangen",
+      "group" : "genres",
+      "id" : "bob-hardrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/hardrock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "101",
+      "stream" : "https://streams.radiobob.de/bob-hardrock/mp3-192/",
+      "title" : "Hardrock"
+    },
+    {
+      "detail" : "ein Stream für die härtere Gangart",
+      "group" : "genres",
+      "id" : "bob-hartesaite",
+      "logo" : "https://images.radiobob.de/files/2025-05/harte_saite_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "14",
+      "stream" : "https://streams.radiobob.de/bob-hartesaite/mp3-192/",
+      "title" : "Harte Saite"
+    },
+    {
+      "detail" : "Gefüllt mit epischen Hymnen vereint BOBs Hair Metal-Stream für Euch den Traum vom Rockstarleben und das Lebensgefühl der 80er!",
+      "group" : "genres",
+      "id" : "hairmetal",
+      "logo" : "https://images.radiobob.de/files/2025-05/hair_metal_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "790",
+      "stream" : "https://streams.radiobob.de/hairmetal/mp3-192/",
+      "title" : "Hair Metal"
+    },
+    {
+      "detail" : "für die gemütlichen Stunden zu zweit",
+      "group" : "genres",
+      "id" : "bob-kuschelrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/kuschelrock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "106",
+      "stream" : "https://streams.radiobob.de/bob-kuschelrock/mp3-192/",
+      "title" : "Kuschelrock"
+    },
+    {
+      "detail" : "Hier hört Ihr die größten Bretter „Made in Germany“ & die besten Rock-Acts der Nation in einem Stream!",
+      "group" : "genres",
+      "id" : "rockmadeingermany",
+      "logo" : "https://images.radiobob.de/files/2025-10/rock_made_in_germany_schrift_1.jpg",
+      "rank" : 0,
+      "station" : "838",
+      "stream" : "https://streams.radiobob.de/rockmadeingermany/mp3-192/",
+      "title" : "Rock made in Germany"
+    },
+    {
+      "detail" : "100% Metal in all seinen Facetten",
+      "group" : "genres",
+      "id" : "bob-metal",
+      "logo" : "https://images.radiobob.de/files/2025-05/metal_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "99",
+      "stream" : "https://streams.radiobob.de/bob-metal/mp3-192/",
+      "title" : "Metal"
+    },
+    {
+      "detail" : "Hier gibt's Metalcore ohne Kompromisse. Und ohne Pause.",
+      "group" : "genres",
+      "id" : "metalcore",
+      "logo" : "https://images.radiobob.de/files/2025-05/metalcore_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "347",
+      "stream" : "https://streams.radiobob.de/metalcore/mp3-192/",
+      "title" : "Metalcore"
+    },
+    {
+      "detail" : "Wenn Euch die Kombination aus Schalmei, Flöte und Stromgitarre ganz selbstverständlich vorkommt, dann ist der Mittelalter-Rock Stream genau das Richtige.",
+      "group" : "genres",
+      "id" : "mittelalter",
+      "logo" : "https://images.radiobob.de/files/2025-05/mittelalter_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "234",
+      "stream" : "https://streams.radiobob.de/mittelalter/mp3-192/",
+      "title" : "Mittelalter Rock"
+    },
+    {
+      "detail" : "Bewerbt Euch hier mit Eurer Band, landet im BOB-Stream und sicher Euch vielleicht einen Gig.",
+      "group" : "genres",
+      "id" : "newcomer",
+      "logo" : "https://images.radiobob.de/files/2025-05/newcomer_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "492",
+      "stream" : "https://streams.radiobob.de/newcomer/mp3-192/",
+      "title" : "Newcomer"
+    },
+    {
+      "detail" : "In den 90ern ist alles neu, besser gesagt „Nu“ oder „Nü“. Was früher schlicht und einfach unter dem allgemeinen Label „Alternative Metal“ gelaufen ist, das bekommt jetzt einen eigenen Namen: Nu Metal!",
+      "group" : "genres",
+      "id" : "numetal",
+      "logo" : "https://images.radiobob.de/files/2025-05/nu_metal_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "745",
+      "stream" : "https://streams.radiobob.de/numetal/mp3-192/",
+      "title" : "Nu Metal"
+    },
+    {
+      "detail" : "Viel Melodie und hohe Stimmen, zwei Merkmale des Power Metal! Ende der 80er sind insbesondere deutsche Bands daran beteiligt, dass ein ganz neues Genre entsteht!",
+      "group" : "genres",
+      "id" : "powermetal",
+      "logo" : "https://images.radiobob.de/files/2025-05/power_metal_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "664",
+      "stream" : "https://streams.radiobob.de/powermetal/mp3-192/",
+      "title" : "Power Metal"
+    },
+    {
+      "detail" : "Ein Genre, das von seiner Vielseitigkeit lebt.",
+      "group" : "genres",
+      "id" : "progrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/prock_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "566",
+      "stream" : "https://streams.radiobob.de/progrock/mp3-192/",
+      "title" : "Prog-Rock"
+    },
+    {
+      "detail" : "In diesem Stream geben wir Euch den richtigen Soundtrack für die Straße. Fühlt die Freiheit startet mit epischer Musik ins nächste Abenteuer!",
+      "group" : "genres",
+      "id" : "roadtrip",
+      "logo" : "https://images.radiobob.de/files/2025-05/roadtrip_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "688",
+      "stream" : "https://streams.radiobob.de/roadtrip/mp3-192/",
+      "title" : "Roadtrip"
+    },
+    {
+      "detail" : "Musik mit Meinung - und vor allem LAUT!",
+      "group" : "genres",
+      "id" : "bob-punk",
+      "logo" : "https://images.radiobob.de/files/2025-05/punk_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "103",
+      "stream" : "https://streams.radiobob.de/bob-punk/mp3-192/",
+      "title" : "Punk"
+    },
+    {
+      "detail" : "hier geht Ihr auf eine Zeitreise",
+      "group" : "genres",
+      "id" : "bob-rockabilly",
+      "logo" : "https://images.radiobob.de/files/2025-05/rockabilly_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "104",
+      "stream" : "https://streams.radiobob.de/bob-rockabilly/mp3-192/",
+      "title" : "Rockabilly"
+    },
+    {
+      "detail" : "hier bekommt Ihr die aktuellen Songs der Künstler",
+      "group" : "genres",
+      "id" : "bob-rockhits",
+      "logo" : "https://images.radiobob.de/files/2025-05/rock_hits_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "95",
+      "stream" : "https://streams.radiobob.de/bob-rockhits/mp3-192/",
+      "title" : "Rock Hits"
+    },
+    {
+      "detail" : "Die besten Rocktracks, die auf keiner Party fehlen dürfen!",
+      "group" : "genres",
+      "id" : "rockparty",
+      "logo" : "https://images.radiobob.de/files/2025-05/rockparty_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "384",
+      "stream" : "https://streams.radiobob.de/rockparty/mp3-192/",
+      "title" : "Rockparty"
+    },
+    {
+      "detail" : "Manche nennen sie alt, wir nennen sie zeitlos: In diesem Stream hört Ihr alle Klassiker, die die Rockmusik damals groß und auf der ganzen Welt bekannt gemacht haben!",
+      "group" : "genres",
+      "id" : "rockoldies",
+      "logo" : "https://images.radiobob.de/files/2025-05/rock_oldies_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "675",
+      "stream" : "https://streams.radiobob.de/rockoldies/mp3-192/",
+      "title" : "Rock Oldies"
+    },
+    {
+      "detail" : "einfach mal relaxen",
+      "group" : "genres",
+      "id" : "bob-singersong",
+      "logo" : "https://images.radiobob.de/files/2025-05/singer_songwriter_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "100",
+      "stream" : "https://streams.radiobob.de/bob-singersong/mp3-192/",
+      "title" : "Singer & Songwriter"
+    },
+    {
+      "detail" : "Tanzbare Beats und viel Party erwartetet einen eigentlich auf jedem Ska-Konzert. Mit diesem Stream holt Ihr Euch genau dieses Gefühl auch nach Hause!",
+      "group" : "genres",
+      "id" : "ska",
+      "logo" : "https://images.radiobob.de/files/2025-05/ska_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "682",
+      "stream" : "https://streams.radiobob.de/ska/mp3-192/",
+      "title" : "Ska"
+    },
+    {
+      "detail" : "Von Generator-Konzerten in der Wüste zum internationalen Phänomen.",
+      "group" : "genres",
+      "id" : "stonerrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/stoner_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "690",
+      "stream" : "https://streams.radiobob.de/stonerrock/mp3-192/",
+      "title" : "Stoner Rock"
+    },
+    {
+      "detail" : "Hier läuft nur das lässigste, was der Südstaatenrock zu bieten hat!",
+      "group" : "genres",
+      "id" : "southernrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/southern_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "267",
+      "stream" : "https://streams.radiobob.de/southernrock/mp3-192/",
+      "title" : "Southern Rock"
+    },
+    {
+      "detail" : "Diese Lieder bringen Euch Leichtigkeit und gute Laune und lassen das ganze Jahr die Sonne scheinen! Aufdrehen und alle Sorgen erstmal vergessen.",
+      "group" : "genres",
+      "id" : "summerrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/summer_rock_hits_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "689",
+      "stream" : "https://streams.radiobob.de/summerrock/mp3-192/",
+      "title" : "Summer Rock Hits"
+    },
+    {
+      "detail" : "harte Riffs gepaart mit epischen Klängen",
+      "group" : "genres",
+      "id" : "symphmetal",
+      "logo" : "https://images.radiobob.de/files/2025-05/symphonic_metal_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "510",
+      "stream" : "https://streams.radiobob.de/symphmetal/mp3-192/",
+      "title" : "Symphonic Metal"
+    },
+    {
+      "detail" : "Unplugged: ausgestöpselt, unverstärkt, und ALLES ECHT",
+      "group" : "genres",
+      "id" : "bob-chillout",
+      "logo" : "https://images.radiobob.de/files/2025-05/unplugged_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "73",
+      "stream" : "https://streams.radiobob.de/bob-chillout/mp3-192/",
+      "title" : "Unplugged"
+    },
+    {
+      "detail" : "„I Am Just A Girl“, von wegen! Hier drehen waschechte Rockerinnen ordentlich auf. Die Spannweite dieses Streams reicht von Pionierinnen wie Joan Jett bis zu den heutigen Königinnen der Harten Saite!",
+      "group" : "genres",
+      "id" : "womenofrock",
+      "logo" : "https://images.radiobob.de/files/2025-05/women_of_rock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "746",
+      "stream" : "https://streams.radiobob.de/womenofrock/mp3-192/",
+      "title" : "Women Of Rock"
+    },
+    {
+      "detail" : "DER Musikstream für 100% AC/DC. Jetzt starten und alle Songs rund um die Uhr aufdrehen!",
+      "group" : "artists",
+      "id" : "bob-acdc",
+      "logo" : "https://images.radiobob.de/files/2025-05/acdc_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "72",
+      "stream" : "https://streams.radiobob.de/bob-acdc/mp3-192/",
+      "title" : "AC/DC"
+    },
+    {
+      "detail" : "Hier gibt es nur eins zu hören und das ist 100 % bester Heavy Metal made by Iron Maiden!",
+      "group" : "artists",
+      "id" : "bob-ironmaiden",
+      "logo" : "https://images.radiobob.de/files/2025-06/iron_maiden_mit_schrift_0.jpg",
+      "rank" : 0,
+      "station" : "825",
+      "stream" : "https://streams.radiobob.de/bob-ironmaiden/mp3-192/",
+      "title" : "Iron Maiden"
+    },
+    {
+      "detail" : "Ehre wem Ehre gebührt! Wir widmen dem großartigen Ozzy Osbourne seinen eigenen Stream! Hier hört Ihr nur das Beste von Black Sabbath und seiner Solo-Karriere!",
+      "group" : "artists",
+      "id" : "ozzyosbourne",
+      "logo" : "https://images.radiobob.de/files/2025-11/ozzy_osbourne-stream.jpg",
+      "rank" : 0,
+      "station" : "837",
+      "stream" : "https://streams.radiobob.de/ozzyosbourne/mp3-192/",
+      "title" : "Ozzy Osbourne"
+    },
+    {
+      "detail" : "Frontmann Ingo haut Euch das beste aus der DONOTS Rockshow um die Ohren - die besten Storys, Sportgitarren-Bretter und Game-Tipps.",
+      "group" : "artists",
+      "id" : "donots",
+      "logo" : "https://images.radiobob.de/files/2025-05/donots_rockshow_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "615",
+      "stream" : "https://streams.radiobob.de/donots/mp3-192/",
+      "title" : "Donots Rockshow"
+    },
+    {
+      "detail" : "KISS haben Maßstäbe gesetzt und ein Vermächtnis geschaffen, das seinesgleichen sucht. Wir setzen der legendären Truppe mit diesem Stream ihr verdientes Denkmal.",
+      "group" : "artists",
+      "id" : "kiss",
+      "logo" : "https://images.radiobob.de/files/2025-05/kiss_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "766",
+      "stream" : "https://streams.radiobob.de/kiss/mp3-192/",
+      "title" : "KISS"
+    },
+    {
+      "detail" : "Streamt Euch durch das Beste aus der über 60-jährigen Bandgeschichte der legendären Rolling Stones.",
+      "group" : "artists",
+      "id" : "rollingstones",
+      "logo" : "https://images.radiobob.de/files/2025-05/rolling_stones_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "747",
+      "stream" : "https://streams.radiobob.de/rollingstones/mp3-192/",
+      "title" : "Rolling Stones"
+    },
+    {
+      "detail" : "Wenn es eine Band gibt, die das Label „Legende“ absolut verdient hat, dann ist das wohl Motörhead. Grund genug, ihnen einen eigenen Stream zu widmen!",
+      "group" : "artists",
+      "id" : "motoerhead",
+      "logo" : "https://images.radiobob.de/files/2025-05/motorhead_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "670",
+      "stream" : "https://streams.radiobob.de/motoerhead/mp3-192/",
+      "title" : "Motörhead"
+    },
+    {
+      "detail" : "die komplette Bandbreite der Thrash-Legenden in einem Stream!",
+      "group" : "artists",
+      "id" : "metallica",
+      "logo" : "https://images.radiobob.de/files/2025-05/metallica_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "385",
+      "stream" : "https://streams.radiobob.de/metallica/mp3-192/",
+      "title" : "Metallica"
+    },
+    {
+      "detail" : "Rund um die Uhr nur das Beste von Queen!",
+      "group" : "artists",
+      "id" : "bob-queen",
+      "logo" : "https://images.radiobob.de/files/2025-05/queen_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "132",
+      "stream" : "https://streams.radiobob.de/bob-queen/mp3-192/",
+      "title" : "Queen"
+    },
+    {
+      "detail" : "Edguy-Frontmann und Avantasia-Gründer Tobias Sammet legt seine ganz persönlichen Musikperlen auf und kennt alle Backstage-Stories.",
+      "group" : "artists",
+      "id" : "sammet",
+      "logo" : "https://images.radiobob.de/files/2025-05/tobias_sammet_rockshow_schrift.jpg",
+      "rank" : 0,
+      "station" : "482",
+      "stream" : "https://streams.radiobob.de/sammet/mp3-192/",
+      "title" : "Tobias Sammet Rockshow"
+    },
+    {
+      "detail" : "Das Beste der Band und ihre absoluten Lieblingssongs in einem gemeinsamen Stream!",
+      "group" : "artists",
+      "id" : "fury",
+      "logo" : "https://images.radiobob.de/files/2025-05/fury_in_the_slaughterhouse_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "498",
+      "stream" : "https://streams.radiobob.de/fury/mp3-192/",
+      "title" : "Fury in the Slaughterhouse"
+    },
+    {
+      "group" : "genres",
+      "id" : "bob-wacken",
+      "logo" : "https://images.radiobob.de/files/2025-07/bob_wackenradio_stream_tile_mit_schrift.jpg",
+      "rank" : 0,
+      "station" : "135",
+      "stream" : "https://streams.radiobob.de/bob-wacken/mp3-192/",
+      "title" : "Wacken Radio"
+    },
+    {
+      "group" : "genres",
+      "id" : "bosshoss",
+      "logo" : "https://images.radiobob.de/files/2025-05/boss_hoss_rockshow_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "497",
+      "stream" : "https://streams.radiobob.de/bosshoss/mp3-192/",
+      "title" : "The BossHoss Rockshow"
+    },
+    {
+      "group" : "genres",
+      "id" : "woodstock",
+      "logo" : "https://images.radiobob.de/files/2025-05/woodstock_stream_schrift.jpg",
+      "rank" : 0,
+      "station" : "786",
+      "stream" : "https://streams.radiobob.de/woodstock/mp3-192/",
+      "title" : "Woodstock"
+    },
+    {
+      "group" : "genres",
+      "id" : "ritter",
+      "logo" : "https://images.radiobob.de/files/streams/bob_stream-tile_parabelritter.jpg",
+      "rank" : 0,
+      "station" : "346",
+      "stream" : "https://streams.radiobob.de/ritter/mp3-192/",
+      "title" : "Der Dunkle Parabelritter"
+    }
+  ],
+  "updated" : "2026-12-09T21:04:12Z"
+}

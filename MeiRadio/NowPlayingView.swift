@@ -56,7 +56,8 @@ private struct NowPlayingContent: View {
                     .font(.system(size: 24, weight: .bold))
                     .lineLimit(1)   // one line in every state, so the header never changes height
                     .textSelection(.enabled)
-                Text(isPlaying ? (song?.artist ?? channel.detail ?? channel.source.name) : "Press play to listen live")
+                Text(isPlaying ? (song?.artist ?? channel.detail ?? channel.source.name)
+                     : String(localized: "Press play to listen live"))
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
