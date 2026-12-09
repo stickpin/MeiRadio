@@ -4,6 +4,13 @@
 
 <h1 align="center">MeiRadio</h1>
 
+<div align="center">
+  
+![Version](https://img.shields.io/github/v/release/stickpin/MeiRadio)
+![Downloads](https://img.shields.io/github/downloads/stickpin/MeiRadio/total)
+
+</div>
+
 <p align="center">A small macOS radio player for the Nostalgie, Energy (NRJ) and Radio BOB! web radios.</p>
 
 <p align="center">
