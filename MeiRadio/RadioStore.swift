@@ -1,5 +1,8 @@
 import Combine
+import OSLog
 import SwiftUI
+
+private let syncLog = Logger(subsystem: "MeiRadio", category: "sync")
 
 @MainActor
 final class RadioStore: ObservableObject {
@@ -48,8 +51,38 @@ final class RadioStore: ObservableObject {
     private var playlistLoadedAt: Date?
     private var lastCurrentSuccess: Date?
     private var pollingSince: Date?
-    private var lastAnnouncedID: String?
+    /// What the last shown song was announced as (see `announceKey`).
+    private var lastAnnouncedKey: String?
     private var playingChanges: AnyCancellable?
+
+    // Stream sync. current.json changes when the playout system starts a song, but the audio
+    // reaches us 1 to 2 minutes later (stream servers plus AVPlayer's ~30 s buffer). The song
+    // marker inside the stream (ICY StreamTitle) arrives in playback time, so while the stream
+    // sends markers it decides *when* the song changes and the JSON songs supply the details.
+    /// The latest marker heard in the stream.
+    private var marker: StreamMarker?
+    /// When that marker was heard, and whether it was the first of its stream (joined mid-song).
+    private var markerChangedAt: Date?
+    private var markerIsFirst = true
+    /// JSON start of the last stream song matched: playlist songs after it are still unheard.
+    private var lastHeardStart: Date?
+    /// Since when a stream song is shown that no JSON song matches yet.
+    private var unmatchedSince: Date?
+    /// Every JSON song seen on this channel, so a marker still finds its song after the
+    /// current-song API has moved on.
+    private var knownSongs: [String: Song] = [:]
+    /// Measured delay from a song's JSON start to hearing it, per channel; used for the song
+    /// playing when a stream starts.
+    private var heardDelay: [String: TimeInterval] = [:]
+    /// Set when a stream song has no JSON match: the poll loop fetches again early.
+    private var wantsEarlyRefresh = false
+    /// Covers found on NRJ's image server by the file name it uses ("artist-title.jpg"), per
+    /// marker, for stream songs current.json hasn't caught up with (or has no cover for).
+    private var guessedCovers: [String: URL] = [:]
+    private var coverGuessesTried: Set<String> = []
+    /// The JSON song the shown stream song was matched to.
+    private var shownSourceID: String?
+    private var lastRequestAt: Date?
 
     private enum Keys {
         static let favorites = "favorites"
@@ -73,6 +106,10 @@ final class RadioStore: ObservableObject {
             .sink { [weak self] isPlaying in
                 guard let self else { return }
                 if isPlaying {
+                    // A new stream: what was heard before the pause says nothing about it.
+                    self.marker = nil
+                    self.lastHeardStart = nil
+                    self.unmatchedSince = nil
                     if let channel = self.selected { self.startPolling(channel) }
                 } else {
                     self.stopPolling()
@@ -82,6 +119,9 @@ final class RadioStore: ObservableObject {
                     }
                 }
             }
+        player.onStreamMarker = { [weak self] marker, isFirst in
+            self?.streamMarkerChanged(marker, isFirst: isFirst)
+        }
         player.onNext = { [weak self] in self?.step(1) }
         player.onPrevious = { [weak self] in self?.step(-1) }
     }
@@ -196,7 +236,15 @@ final class RadioStore: ObservableObject {
         playlistSongs = []
         playlistLoadedAt = nil
         lastCurrentSuccess = nil
-        lastAnnouncedID = nil
+        lastAnnouncedKey = nil
+        marker = nil
+        markerChangedAt = nil
+        lastHeardStart = nil
+        unmatchedSince = nil
+        knownSongs = [:]
+        wantsEarlyRefresh = false
+        guessedCovers = [:]
+        coverGuessesTried = []
         history = []
         historyLoading = channel.playlistURL != nil
         let wasPlaying = player.isPlaying
@@ -253,6 +301,18 @@ final class RadioStore: ObservableObject {
         static let playlistMaxAge: TimeInterval = 180
         /// How often staleness is re-checked while waiting for the next request.
         static let checkInterval: TimeInterval = 5
+        /// AVPlayer passes markers on only around a change, not continuously. This long without
+        /// one and the stream counts as having none (songs are 3 to 5 minutes).
+        static let markerTimeout: TimeInterval = 8 * 60
+        /// How long after a stream starts we wait for its first marker before using the JSON.
+        static let firstMarkerWait: TimeInterval = 25
+        /// JSON start to heard, until one song change on the channel has been measured.
+        static let defaultHeardDelay: TimeInterval = 90
+        /// How long to keep fetching every `minInterval` for a stream song without JSON match,
+        /// and every `unmatchedFastInterval` during the first `unmatchedFastWindow` of that.
+        static let unmatchedRetry: TimeInterval = 90
+        static let unmatchedFastWindow: TimeInterval = 30
+        static let unmatchedFastInterval: TimeInterval = 4
     }
 
     /// What one current-song request found.
@@ -296,9 +356,16 @@ final class RadioStore: ObservableObject {
                 while !Task.isCancelled {
                     let left = wake.timeIntervalSinceNow
                     if left <= 0 { break }
-                    try? await Task.sleep(nanoseconds: UInt64(min(left, Poll.checkInterval) * 1_000_000_000))
+                    let step = self?.unmatchedSince == nil ? Poll.checkInterval : 1
+                    try? await Task.sleep(nanoseconds: UInt64(min(left, step) * 1_000_000_000))
                     guard let self, !Task.isCancelled, self.selected?.id == channel.id else { return }
                     self.updateDisplay(channel, announce: true)
+                    // A stream song without JSON details: fetch again early, unless backing off.
+                    if self.wantsEarlyRefresh, failures == 0,
+                       Date.now.timeIntervalSince(self.lastRequestAt ?? .distantPast) >= Poll.unmatchedFastInterval {
+                        self.wantsEarlyRefresh = false
+                        break
+                    }
                 }
             }
         }
@@ -311,6 +378,7 @@ final class RadioStore: ObservableObject {
             return .fresh(wait: Poll.maxInterval)
         }
         let answer: (song: Song?, nextUpdate: Date?)
+        lastRequestAt = .now
         do {
             answer = try await API.current(from: url)
         } catch {
@@ -324,8 +392,16 @@ final class RadioStore: ObservableObject {
         guard !Task.isCancelled, selected?.id == channel.id else { return .gone }
 
         lastCurrentSuccess = .now
+        if answer.song?.id != currentSong?.id {
+            syncLog.debug("json: \(answer.song.map { "\($0.artist) - \($0.title)" } ?? "none", privacy: .public)")
+        }
         let changed = answer.song?.id != currentSong?.id
         currentSong = answer.song
+        if let song = answer.song {
+            remember([song])
+            // Load the cover now: the audio usually reaches this song a little later.
+            if let art = song.artURL { ImageCache.shared.prefetch([art]) }
+        }
         if changed || historyLoading || playlistIsOld {
             await loadHistory(channel)
             guard !Task.isCancelled, selected?.id == channel.id else { return .gone }
@@ -334,7 +410,12 @@ final class RadioStore: ObservableObject {
 
         if let song = answer.song, isStale(song) { return .staleOrFailed }
         // The API tells us when the song ends, so we check right after that.
-        let wait = (answer.nextUpdate ?? answer.song?.end).map { $0.timeIntervalSinceNow + 3 } ?? 30
+        var wait = (answer.nextUpdate ?? answer.song?.end).map { $0.timeIntervalSinceNow + 3 } ?? 30
+        if let since = unmatchedSince {
+            let age = Date.now.timeIntervalSince(since)
+            if age < Poll.unmatchedFastWindow { return .fresh(wait: Poll.unmatchedFastInterval) }
+            if age < Poll.unmatchedRetry { wait = Poll.minInterval }
+        }
         return .fresh(wait: min(max(wait, Poll.minInterval), Poll.maxInterval))
     }
 
@@ -361,17 +442,197 @@ final class RadioStore: ObservableObject {
     /// Shows the current song while it's fresh and the station otherwise, in the window and in
     /// Control Center. Rebuilds the playlist when the shown song changes.
     private func updateDisplay(_ channel: Channel, announce: Bool) {
-        let shown = currentSong.flatMap { isStale($0) ? nil : $0 }
-        guard shown?.id != nowPlaying?.id else { return }
+        let shown: Song?
+        let now = Date.now
+        if markersActive(now), let marker {
+            shown = streamSong(for: marker, channel: channel)
+        } else if waitingForFirstMarker(now) {
+            // The JSON is ahead of the audio: show the station until the stream says what plays.
+            shown = nil
+            unmatchedSince = nil
+        } else {
+            shown = currentSong.flatMap { isStale($0) ? nil : $0 }
+            unmatchedSince = nil
+        }
+        guard shown != nowPlaying else { return }
         nowPlaying = shown
+        syncLog.debug("shown: \(shown.map { "\($0.artist) - \($0.title)" } ?? "station", privacy: .public) [\(self.markersActive(now) ? "stream" : "json", privacy: .public)]")
         player.updateNowPlaying(song: shown, channel: channel)
-        if let shown, shown.id != lastAnnouncedID {
-            if announce, notificationsEnabled, player.isPlaying {
-                Notifier.post(song: shown, channel: channel)
+        if let shown {
+            let key = announceKey(for: shown)
+            if key != lastAnnouncedKey {
+                if announce, !shown.isAd, notificationsEnabled, player.isPlaying {
+                    Notifier.post(song: shown, channel: channel)
+                }
+                lastAnnouncedKey = key
             }
-            lastAnnouncedID = shown.id
         }
         rebuildHistory()
+    }
+
+    /// A stream song is announced once, also when its JSON details arrive after it was shown.
+    private func announceKey(for song: Song) -> String {
+        if markersActive(.now), let marker { return "stream|\(marker.raw)" }
+        return song.id
+    }
+
+    // MARK: Stream sync
+
+    private func streamMarkerChanged(_ newMarker: StreamMarker, isFirst: Bool) {
+        guard let channel = selected else { return }
+        shownSourceID = nil
+        syncLog.debug("marker: \(newMarker.raw, privacy: .public) ad=\(newMarker.isAd) first=\(isFirst)")
+        marker = newMarker
+        markerChangedAt = .now
+        markerIsFirst = isFirst
+        unmatchedSince = nil
+        updateDisplay(channel, announce: !isFirst)
+    }
+
+    /// The stream is sending markers right now.
+    private func markersActive(_ now: Date) -> Bool {
+        guard player.isPlaying, marker != nil, let last = player.lastMarkerAt else { return false }
+        return now.timeIntervalSince(last) < Poll.markerTimeout
+    }
+
+    /// A stream just started and hasn't sent its first marker yet.
+    private func waitingForFirstMarker(_ now: Date) -> Bool {
+        guard player.isPlaying, player.lastMarkerAt == nil, let started = player.itemStartedAt else { return false }
+        return now.timeIntervalSince(started) < Poll.firstMarkerWait
+    }
+
+    /// What to show for a stream marker: the matching JSON song with its timing moved to when it
+    /// is heard, the stream's own text until the JSON catches up, an ad, or nil for the station.
+    private func streamSong(for marker: StreamMarker, channel: Channel) -> Song? {
+        if marker.isAd {
+            return Song(id: "ad|\(channel.id)", title: "Advertisement",
+                        artist: "\(channel.source.name) \(channel.title)",
+                        start: nil, end: nil, artURL: nil, appleMusicURL: nil, isAd: true)
+        }
+        let artistKey = Self.normalized(marker.artist)
+        if Self.normalized(marker.title).isEmpty
+            || artistKey.hasPrefix(Self.normalized(channel.source.name)) {
+            return nil   // jingle, show or station ident
+        }
+        guard let match = bestMatch(for: marker) else {
+            if unmatchedSince == nil {
+                unmatchedSince = .now
+                wantsEarlyRefresh = true
+            }
+            let title = NameCase.title(marker.title)
+            let artist = NameCase.artist(marker.artist)
+            guessCover(for: marker)
+            return Song(id: "stream|\(marker.raw)", title: title, artist: artist,
+                        start: nil, end: nil, artURL: guessedCovers[marker.raw], appleMusicURL: nil)
+        }
+        unmatchedSince = nil
+        shownSourceID = match.id
+        // Some JSON songs carry the station picture instead of a cover: try the cover file.
+        var art = match.artURL
+        if !(art?.path.contains("/covers/") ?? false) {
+            guessCover(for: marker)
+            art = guessedCovers[marker.raw] ?? art
+        }
+        guard let start = match.start else {
+            return Song(id: match.id, title: match.title, artist: match.artist, start: nil, end: nil,
+                        artURL: art, appleMusicURL: match.appleMusicURL)
+        }
+        lastHeardStart = start
+        let delay: TimeInterval
+        if !markerIsFirst, let heardAt = markerChangedAt {
+            delay = heardAt.timeIntervalSince(start)
+            if (0...600).contains(delay) { heardDelay[channel.id] = delay }
+        } else {
+            delay = heardDelay[channel.id] ?? Poll.defaultHeardDelay
+        }
+        return Song(id: match.id, title: match.title, artist: match.artist,
+                    start: start.addingTimeInterval(delay),
+                    end: match.end?.addingTimeInterval(delay),
+                    artURL: art, appleMusicURL: match.appleMusicURL)
+    }
+
+    /// Looks for the marker's cover on NRJ's image server, once per marker, and shows it when
+    /// it loads. Covers there are named "artist-title.jpg" in lowercase with underscores.
+    private func guessCover(for marker: StreamMarker) {
+        guard !marker.isAd, coverGuessesTried.insert(marker.raw).inserted,
+              let url = Self.coverURL(artist: marker.artist, title: marker.title) else { return }
+        let channelID = selected?.id
+        Task { [weak self] in
+            guard await ImageCache.shared.image(for: url) != nil, let self else { return }
+            self.guessedCovers[marker.raw] = url
+            guard let channel = self.selected, channel.id == channelID, self.marker == marker else { return }
+            self.updateDisplay(channel, announce: true)
+        }
+    }
+
+    static func coverURL(artist: String, title: String) -> URL? {
+        func slug(_ text: String) -> String {
+            let folded = API.clean(text).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+                .replacingOccurrences(of: "[\'’.]", with: "", options: .regularExpression)
+            return folded.components(separatedBy: CharacterSet.alphanumerics.inverted)
+                .filter { !$0.isEmpty }.joined(separator: "_")
+        }
+        let a = slug(artist), t = slug(title)
+        guard !a.isEmpty, !t.isEmpty else { return nil }
+        return URL(string: "https://api.nrjnet.de/assets/images/cache/img_filter__600x600/assets/images/covers/\(a)-\(t).jpg")
+    }
+
+    private func remember(_ songs: [Song]) {
+        for song in songs { knownSongs[song.id] = song }
+        if knownSongs.count > 200 {
+            let keep = knownSongs.values.sorted { ($0.start ?? .distantPast) > ($1.start ?? .distantPast) }.prefix(100)
+            knownSongs = Dictionary(keep.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        }
+    }
+
+    /// The JSON song a marker names: same title (loosely), sharing an artist word when both
+    /// have artists; the most recent one if the song ran more than once.
+    private func bestMatch(for marker: StreamMarker) -> Song? {
+        let title = Self.titleKey(marker.title)
+        guard !title.isEmpty else { return nil }
+        let artists = Self.artistWords(marker.artist)
+        var best: (song: Song, score: Int)?
+        for song in knownSongs.values {
+            let other = Self.titleKey(song.title)
+            let titleMatches = other == title
+                || (min(other.count, title.count) >= 5 && (other.hasPrefix(title) || title.hasPrefix(other)))
+            guard titleMatches else { continue }
+            let songArtists = Self.artistWords(song.artist)
+            let shared = !artists.isDisjoint(with: songArtists)
+            guard shared || artists.isEmpty || songArtists.isEmpty else { continue }
+            // current.json and the playlist can list one song under different start times:
+            // stay with the entry already shown, so the cover and progress don't jump.
+            let isShown = song.id == shownSourceID
+            let score = (shared ? 4 : 0) + (other == title ? 2 : 0) + (isShown ? 1 : 0)
+            if let current = best {
+                if score < current.score { continue }
+                if score == current.score,
+                   (song.start ?? .distantPast) <= (current.song.start ?? .distantPast) { continue }
+            }
+            best = (song, score)
+        }
+        return best?.song
+    }
+
+    /// Lowercased, without accents, punctuation or URL encoding; words joined by single spaces.
+    static func normalized(_ text: String) -> String {
+        let folded = API.clean(text).folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+        let words = folded.components(separatedBy: CharacterSet.alphanumerics.inverted).filter { !$0.isEmpty }
+        return words.joined(separator: " ")
+    }
+
+    /// A title without bracketed extras such as "(Radio Edit)".
+    static func titleKey(_ title: String) -> String {
+        let stripped = title.replacingOccurrences(of: "\\s*[\\(\\[][^\\)\\]]*[\\)\\]]", with: "",
+                                                  options: .regularExpression)
+        let key = normalized(stripped)
+        return key.isEmpty ? normalized(title) : key
+    }
+
+    private static let artistFillers: Set<String> = ["feat", "ft", "featuring", "x", "and", "vs", "with", "the", "und", "mit"]
+
+    static func artistWords(_ artist: String) -> Set<String> {
+        Set(normalized(artist).split(separator: " ").map(String.init).filter { !artistFillers.contains($0) })
     }
 
     /// Loads the playlist. On failure the list already shown stays.
@@ -385,13 +646,22 @@ final class RadioStore: ObservableObject {
         }
         playlistSongs = songs
         playlistLoadedAt = .now
+        remember(songs)
         rebuildHistory()
     }
 
     /// The playlist newest first, without the song shown above it.
     private func rebuildHistory() {
         let current = nowPlaying
-        let newHistory = playlistSongs
+        var heard = playlistSongs
+        // While the stream decides what plays, songs it hasn't reached yet stay off the list.
+        let now = Date.now
+        if markersActive(now) || waitingForFirstMarker(now) {
+            let cutoff = lastHeardStart
+                ?? now.addingTimeInterval(-(selected.flatMap { heardDelay[$0.id] } ?? Poll.defaultHeardDelay))
+            heard = heard.filter { ($0.start ?? .distantPast) <= cutoff }
+        }
+        let newHistory = heard
             .filter { song in current.map { !Self.sameSong(song, $0) } ?? true }
             .sorted { ($0.start ?? .distantPast) > ($1.start ?? .distantPast) }
         let unchanged = newHistory == history && !historyLoading

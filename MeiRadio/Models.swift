@@ -48,4 +48,6 @@ struct Song: Identifiable, Hashable {
     let end: Date?
     let artURL: URL?
     let appleMusicURL: URL?
+    /// The "Advertisement" placeholder shown while the stream plays an ad.
+    var isAd = false
 }

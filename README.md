@@ -16,6 +16,7 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 - Favorites on top, sorted by name.
 - Station icons from each channel's `streamCover`, with a blue (Nostalgie) or red (Energy) dot.
 - Now playing: the current song with cover art and progress, refreshed when the song ends.
+- In sync with what you hear: the song changes when it actually starts in your speakers, using the song markers inside the stream (the station's song data runs up to a minute ahead of the audio). Ads show as "Advertisement", and the playlist only lists songs you've already heard.
 - Last-hour history, with links to Apple Music.
 - Control Center (Now Playing) and the keyboard media keys.
 - Optional notification when the song changes (bell button in the toolbar, or the Playback menu).

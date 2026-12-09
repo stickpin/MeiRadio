@@ -16,6 +16,19 @@ final class AudioPlayer: ObservableObject {
 
     var onNext: (() -> Void)?
     var onPrevious: (() -> Void)?
+    /// Called on the main actor when the song marker inside the stream changes, at the moment
+    /// that part of the audio is heard (AVPlayer delivers ICY metadata in playback time).
+    var onStreamMarker: ((_ marker: StreamMarker, _ isFirst: Bool) -> Void)?
+
+    /// When the last marker arrived. AVPlayer delivers them in short bursts around a change.
+    /// Plain properties, not published: they change constantly and nothing draws them.
+    private(set) var lastMarkerAt: Date?
+    /// When the current stream item was created, nil while stopped.
+    private(set) var itemStartedAt: Date?
+    private var lastMarker: StreamMarker?
+    private var metadataReceiver: MetadataReceiver?
+    private var metadataSequence = 0
+    private var appliedSequence = 0
 
     private let player = AVPlayer()
     private var currentURL: URL?
@@ -42,6 +55,7 @@ final class AudioPlayer: ObservableObject {
         reconnectTask = nil
         let item = AVPlayerItem(url: url)
         observe(item)
+        attachMetadataOutput(to: item)
         player.replaceCurrentItem(with: item)
         player.play()
         isPlaying = true
@@ -52,6 +66,7 @@ final class AudioPlayer: ObservableObject {
     func pause() {
         player.pause()
         player.replaceCurrentItem(with: nil)
+        resetMarkers()
         reconnectTask?.cancel()
         reconnectTask = nil
         isPlaying = false
@@ -61,6 +76,50 @@ final class AudioPlayer: ObservableObject {
 
     func resume() {
         if let currentURL { play(url: currentURL) }
+    }
+
+    // MARK: Stream markers
+
+    private func resetMarkers() {
+        metadataReceiver = nil
+        lastMarker = nil
+        lastMarkerAt = nil
+        itemStartedAt = nil
+    }
+
+    private func attachMetadataOutput(to item: AVPlayerItem) {
+        resetMarkers()
+        itemStartedAt = .now
+        let receiver = MetadataReceiver { [weak self] groups in
+            MainActor.assumeIsolated { self?.receive(groups, from: item) }
+        }
+        let output = AVPlayerItemMetadataOutput(identifiers: nil)
+        output.setDelegate(receiver, queue: .main)
+        item.add(output)
+        metadataReceiver = receiver
+    }
+
+    private func receive(_ groups: [AVTimedMetadataGroup], from item: AVPlayerItem) {
+        for group in groups {
+            let items = group.items
+            let hasAd = items.contains { ($0.identifier?.rawValue ?? "").hasPrefix("icy/Ad") }
+            guard let titleItem = items.first(where: { $0.identifier?.rawValue == "icy/StreamTitle" }) else { continue }
+            metadataSequence &+= 1
+            let sequence = metadataSequence
+            Task { @MainActor [weak self] in
+                let raw = (try? await titleItem.load(.stringValue)) ?? ""
+                // Loads can finish out of order: never let an older group undo a newer one.
+                guard let self, sequence > self.appliedSequence,
+                      self.player.currentItem === item else { return }
+                self.appliedSequence = sequence
+                self.lastMarkerAt = .now
+                let marker = StreamMarker(raw: raw, isAd: hasAd)
+                guard marker != self.lastMarker else { return }
+                let isFirst = self.lastMarker == nil
+                self.lastMarker = marker
+                self.onStreamMarker?(marker, isFirst)
+            }
+        }
     }
 
     // MARK: Reconnect
@@ -149,5 +208,39 @@ final class AudioPlayer: ObservableObject {
             Task { @MainActor in self?.onPrevious?() }
             return .success
         }
+    }
+}
+
+/// What the stream says is on air right now, from its ICY StreamTitle ("Artist - Title").
+struct StreamMarker: Equatable {
+    let raw: String
+    let artist: String
+    let title: String
+    /// The stream also sent AdTitle / Advertiser / AdCreativeId: an ad is playing.
+    let isAd: Bool
+
+    init(raw: String, isAd: Bool) {
+        let text = API.clean(raw)
+        self.raw = text
+        self.isAd = isAd
+        if let range = text.range(of: " - ") {
+            artist = API.clean(String(text[..<range.lowerBound]))
+            title = API.clean(String(text[range.upperBound...]))
+        } else {
+            artist = ""
+            title = text
+        }
+    }
+}
+
+/// The metadata output's delegate; forwards each batch of timed metadata groups.
+private final class MetadataReceiver: NSObject, AVPlayerItemMetadataOutputPushDelegate {
+    private let handler: ([AVTimedMetadataGroup]) -> Void
+    init(handler: @escaping ([AVTimedMetadataGroup]) -> Void) { self.handler = handler }
+
+    func metadataOutput(_ output: AVPlayerItemMetadataOutput,
+                        didOutputTimedMetadataGroups groups: [AVTimedMetadataGroup],
+                        from track: AVPlayerItemTrack?) {
+        handler(groups)
     }
 }
