@@ -7,8 +7,12 @@
 <p align="center">A small macOS radio player for the Nostalgie, Energy (NRJ) and Radio BOB! web radios.</p>
 
 <p align="center">
+  <img src="docs/screenshots/mini.png" width="560" alt="The mini player">
+</p>
+<p align="center">
   <img src="docs/screenshots/main.png" width="760" alt="MeiRadio playing Radio BOB! Classic Rock">
 </p>
+
 
 ## Download
 
@@ -29,10 +33,6 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 - Search across channels.
 - English and German: MeiRadio follows the language of your Mac. Station and song names are shown as the stations send them.
 - The About window thanks the stations and links to their websites.
-
-<p align="center">
-  <img src="docs/screenshots/mini.png" width="560" alt="The mini player">
-</p>
 
 ## Requirements
 
