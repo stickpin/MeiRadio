@@ -15,6 +15,7 @@
 		00EAE7C0A3C0D8E9D52BB58F /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26F1F8CB4F514658C80DFC96 /* Models.swift */; };
 		B854C846C653F511581BB8BC /* Notifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8588F9EAB0FF1BE00D32843F /* Notifier.swift */; };
 		7CDEE395E68107FA4B0CAC75 /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */; };
+		5A1E0C3F7D2B4A6E9C1F0B01 /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1E0C3F7D2B4A6E9C1F0B02 /* MiniPlayer.swift */; };
 		640335FB323F1E1565EE002E /* RadioStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */; };
 		9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE227FFCC876C35CA560036 /* SidebarView.swift */; };
 		C4A1E2B37D9F4A60B1E5C115 /* NameCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3B9D21F04C4B8A9A6D2115 /* NameCase.swift */; };
@@ -33,6 +34,7 @@
 		26F1F8CB4F514658C80DFC96 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		8588F9EAB0FF1BE00D32843F /* Notifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifier.swift; sourceTree = "<group>"; };
 		A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
+		5A1E0C3F7D2B4A6E9C1F0B02 /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
 		15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioStore.swift; sourceTree = "<group>"; };
 		FFE227FFCC876C35CA560036 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
 		0B6845EF9D6D0093A0394C43 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -71,6 +73,7 @@
 				8F4C0E32A15D5C9BAB7E3116 /* ImageCache.swift */,
 				8588F9EAB0FF1BE00D32843F /* Notifier.swift */,
 				A81C1D1EB908E8F06EA7D341 /* NowPlayingView.swift */,
+				5A1E0C3F7D2B4A6E9C1F0B02 /* MiniPlayer.swift */,
 				15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */,
 				FFE227FFCC876C35CA560036 /* SidebarView.swift */,
 				0B6845EF9D6D0093A0394C43 /* Assets.xcassets */,
@@ -165,6 +168,7 @@
 				D5B2F3C48E0A5B71C2F6D116 /* ImageCache.swift in Sources */,
 				B854C846C653F511581BB8BC /* Notifier.swift in Sources */,
 				7CDEE395E68107FA4B0CAC75 /* NowPlayingView.swift in Sources */,
+				5A1E0C3F7D2B4A6E9C1F0B01 /* MiniPlayer.swift in Sources */,
 				640335FB323F1E1565EE002E /* RadioStore.swift in Sources */,
 				9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */,
 			);
@@ -232,7 +236,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.10;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -259,7 +263,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.1.10;
+				MARKETING_VERSION = 1.2.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

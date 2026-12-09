@@ -20,6 +20,7 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 - Control Center (Now Playing) and the keyboard media keys.
 - Optional notification when the song changes (bell button in the toolbar, or the Playback menu).
 - Keep Window on Top (pin button in the toolbar, or the Window menu). Off by default, remembered between launches.
+- Mini player: just the now-playing header in a small window (toolbar button, or Window > Mini Player, ⇧⌘M). The player stays in the same place on screen when you switch, and MeiRadio reopens in the mini player if you quit in it.
 - Search across channels.
 
 ## Requirements

@@ -3,6 +3,8 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var store: RadioStore
     @AppStorage("keepWindowOnTop") private var keepOnTop = false
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.dismissWindow) private var dismissWindow
 
     var body: some View {
         NavigationSplitView {
@@ -17,7 +19,16 @@ struct ContentView: View {
         }
         .navigationTitle(store.selected.map { "\($0.source.name) · \($0.title)" } ?? "MeiRadio")
         .background(WindowLevelSetter(floating: keepOnTop))
+        .background(ViewAnchor(role: .mainWindow))
         .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    PlayerWindows.shared.showMini()
+                } label: {
+                    Label("Mini Player", systemImage: "pip.enter")
+                }
+                .help("Mini Player")
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     keepOnTop.toggle()
@@ -39,7 +50,9 @@ struct ContentView: View {
                       : "Turn on notifications when the song changes")
             }
         }
-        .alert("Notifications are off for MeiRadio", isPresented: $store.notificationsDenied) {
+        .alert("Notifications are off for MeiRadio",
+               isPresented: Binding(get: { store.notificationsDenied && !PlayerWindows.shared.isMini },
+                                    set: { store.notificationsDenied = $0 })) {
             Button("Open System Settings") {
                 if let url = URL(string: "x-apple.systempreferences:com.apple.Notifications-Settings.extension") {
                     NSWorkspace.shared.open(url)
@@ -49,7 +62,15 @@ struct ContentView: View {
         } message: {
             Text("Allow notifications for MeiRadio in System Settings to get an alert when the song changes.")
         }
-        .task { await store.load() }
+        .onAppear {
+            PlayerWindows.shared.register(open: openWindow, dismiss: dismissWindow)
+            store.loadIfNeeded()
+            // Quit in the mini player last time: open in it again. This window stays invisible
+            // until then (see ViewAnchor).
+            if PlayerWindows.shared.isMini {
+                DispatchQueue.main.async { PlayerWindows.shared.showMini(aligned: false) }
+            }
+        }
     }
 }
 
@@ -60,6 +81,7 @@ struct DetailView: View {
         if let channel = store.selected {
             VStack(spacing: 0) {
                 NowPlayingView(channel: channel)
+                    .background(ViewAnchor(role: .mainHeader))
                 Divider()
                 HistoryView()
             }

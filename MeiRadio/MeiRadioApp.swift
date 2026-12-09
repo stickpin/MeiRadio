@@ -6,6 +6,7 @@ struct MeiRadioApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = RadioStore()
     @AppStorage("keepWindowOnTop") private var keepOnTop = false
+    @AppStorage(PlayerWindows.miniModeKey) private var miniMode = false
 
     init() {
         // Station icons and covers are downloaded through URLSession.shared (see ImageCache),
@@ -30,10 +31,25 @@ struct MeiRadioApp: App {
             CommandGroup(replacing: .sidebar) {}
             CommandGroup(before: .windowArrangement) {
                 Toggle("Keep Window on Top", isOn: $keepOnTop)
+                // SwiftUI may set a menu toggle's binding again with the value it already has,
+                // so switch only on a real change.
+                Toggle("Mini Player", isOn: Binding(get: { miniMode }, set: { on in
+                    guard on != PlayerWindows.shared.isMini else { return }
+                    if on { PlayerWindows.shared.showMini() } else { PlayerWindows.shared.showFull() }
+                }))
+                    .keyboardShortcut("m", modifiers: [.command, .shift])
                 Divider()
             }
             PlaybackCommands(store: store, player: store.player)
         }
+
+        // The mini player: shown instead of the main window, never together with it.
+        Window("Mini Player", id: "mini") {
+            MiniPlayerView()
+                .environmentObject(store)
+        }
+        .windowResizability(.contentSize)
+        .windowToolbarStyle(.unifiedCompact(showsTitle: false))
     }
 }
 
@@ -64,10 +80,14 @@ struct PlaybackCommands: Commands {
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
+        #if DEBUG
+        WindowSwitchTestHooks.install()
+        #endif
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        true
+        // Closing the mini player goes back to the full player instead of quitting.
+        PlayerWindows.shared.shouldQuitAfterLastWindowClosed()
     }
 
     // Show song-change banners even while MeiRadio is the active app.
@@ -90,7 +110,7 @@ enum AboutPanel {
         if window == nil {
             window = NSApp.windows.first { !before.contains(ObjectIdentifier($0)) }
         }
-        // With "Keep Window on Top" on, the player floats; float the About window too,
+        // With "Keep Window on Top" on, the player (full or mini) floats; float the About window too,
         // or it opens hidden behind the player.
         window?.level = aboveOtherApps ? .floating : .normal
         window?.makeKeyAndOrderFront(nil)

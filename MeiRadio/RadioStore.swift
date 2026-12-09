@@ -130,6 +130,14 @@ final class RadioStore: ObservableObject {
 
     // MARK: Loading
 
+    /// Loads the stations unless they're loaded or loading. Called by whichever window appears;
+    /// the load isn't tied to that window, so closing it (e.g. switching to the mini player at
+    /// launch) doesn't cancel it.
+    func loadIfNeeded() {
+        guard channels.isEmpty, !isLoading else { return }
+        Task { await load() }
+    }
+
     func load() async {
         guard !isLoading else { return }
         isLoading = true
