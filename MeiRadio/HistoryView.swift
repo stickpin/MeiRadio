@@ -27,7 +27,7 @@ struct HistoryView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List(store.history) { song in
-                    HistoryRow(song: song)
+                    HistoryRow(song: song, stationLogo: store.selected?.coverURL)
                 }
                 .listStyle(.inset(alternatesRowBackgrounds: true))
                 .id(store.historyRevision)
@@ -39,6 +39,8 @@ struct HistoryView: View {
 
 struct HistoryRow: View {
     let song: Song
+    /// Shown in place of a cover the song doesn't have (or that fails to load).
+    var stationLogo: URL? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -53,7 +55,7 @@ struct HistoryRow: View {
             .foregroundStyle(.secondary)
             .frame(width: 44, alignment: .trailing)
 
-            Artwork(url: song.artURL, size: 34, cornerRadius: 5)
+            Artwork(url: song.artURL, size: 34, cornerRadius: 5, fallbackURL: stationLogo)
 
             Text(song.title)
                 .fontWeight(.semibold)

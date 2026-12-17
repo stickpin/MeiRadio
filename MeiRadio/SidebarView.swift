@@ -420,7 +420,15 @@ struct Artwork: View {
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .task(id: url) {
-            guard let url, image == nil else { return }
+            guard image == nil else { return }
+            guard let url else {
+                // No image of its own: the fallback is all there is to show.
+                if fallback == nil, let fallbackURL,
+                   let fetchedFallback = await ImageCache.shared.image(for: fallbackURL), !Task.isCancelled {
+                    loadedFallback = (fallbackURL, fetchedFallback)
+                }
+                return
+            }
             async let fetched = ImageCache.shared.image(for: url)
             if fallback == nil, let fallbackURL, fallbackURL != url,
                let fetchedFallback = await ImageCache.shared.image(for: fallbackURL), !Task.isCancelled {
