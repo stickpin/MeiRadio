@@ -7,6 +7,7 @@ struct MeiRadioApp: App {
     @StateObject private var store = RadioStore()
     @AppStorage("keepWindowOnTop") private var keepOnTop = false
     @AppStorage(PlayerWindows.miniModeKey) private var miniMode = false
+    @AppStorage(Updater.automaticKey) private var checkForUpdates = true
 
     init() {
         // Station icons and covers are downloaded through URLSession.shared (see ImageCache),
@@ -25,6 +26,15 @@ struct MeiRadioApp: App {
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button("About MeiRadio") { AboutPanel.show(aboveOtherApps: keepOnTop) }
+                Button("Check for Updates…") { Updater.shared.check() }
+                Toggle("Check for Updates Automatically", isOn: $checkForUpdates)
+            }
+            CommandGroup(after: .textEditing) {
+                Button("Find Station") {
+                    PlayerWindows.shared.showMain()
+                    store.wantsSearchFocus = true
+                }
+                .keyboardShortcut("f")
             }
             CommandGroup(replacing: .printItem) {}
             // The station list is always shown, so no View > Show/Hide Sidebar (or ⌃⌘S).
@@ -80,6 +90,7 @@ struct PlaybackCommands: Commands {
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
+        Updater.shared.startBackgroundChecks()
         #if DEBUG
         WindowSwitchTestHooks.install()
         #endif

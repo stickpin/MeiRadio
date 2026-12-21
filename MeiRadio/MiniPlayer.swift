@@ -112,6 +112,11 @@ final class PlayerWindows {
 
     // MARK: To the full player
 
+    /// Brings the full player to the front, from the mini player or from behind another window.
+    func showMain() {
+        if isMini { showFull() } else { mainWindow?.makeKeyAndOrderFront(nil) }
+    }
+
     func showFull() {
         guard isMini, !isSwitching else { return }
         isMini = false
@@ -392,7 +397,7 @@ struct ViewAnchor: NSViewRepresentable {
 
 #if DEBUG
 /// Debug builds only: switch, move and close windows from the command line, to test that a
-/// switch keeps the header in place. `object` of the move notification is "x,y" (window origin).
+/// switch keeps the header in place, and to test search and updates. `object` of the move notification is "x,y" (window origin).
 enum WindowSwitchTestHooks {
     static func install() {
         let center = DistributedNotificationCenter.default()
@@ -407,6 +412,12 @@ enum WindowSwitchTestHooks {
             MainActor.assumeIsolated {
                 let windows = PlayerWindows.shared
                 (windows.isMini ? windows.miniWindow : windows.mainWindow)?.performClose(nil)
+            }
+        }
+        center.addObserver(forName: .init("local.meiradio.debug.minimize"), object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                let windows = PlayerWindows.shared
+                (windows.isMini ? windows.miniWindow : windows.mainWindow)?.miniaturize(nil)
             }
         }
         center.addObserver(forName: .init("local.meiradio.debug.move"), object: nil, queue: .main) { note in
@@ -427,6 +438,67 @@ enum WindowSwitchTestHooks {
                       let frameView = window.contentView?.superview else { return }
                 let data = windowServerImage(window) ?? snapshot(frameView, cornerRadius: 16)
                 try? data?.write(to: URL(fileURLWithPath: path))
+            }
+        }
+        center.addObserver(forName: .init("local.meiradio.debug.snapshotUpdate"), object: nil, queue: .main) { note in
+            guard let path = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                try? Updater.shared.window.flatMap(windowServerImage)?.write(to: URL(fileURLWithPath: path))
+            }
+        }
+        // The update window's buttons: check, install, skip, later, close.
+        center.addObserver(forName: .init("local.meiradio.debug.update"), object: nil, queue: .main) { note in
+            let action = note.object as? String
+            MainActor.assumeIsolated {
+                let updater = Updater.shared
+                switch (action, updater.phase) {
+                case ("check", _): updater.check()
+                case ("install", .available(let info)): updater.startDownload(info)
+                case ("skip", .available(let info)): updater.skip(info)
+                case ("later", _): updater.dismiss()
+                case ("close", _): updater.window?.performClose(nil)
+                default: break
+                }
+            }
+        }
+        // Presses a key in the shown player window; `object` is "key code,characters[,cmd]".
+        center.addObserver(forName: .init("local.meiradio.debug.key"), object: nil, queue: .main) { note in
+            let parts = (note.object as? String)?.components(separatedBy: ",") ?? []
+            guard parts.count >= 2, let code = UInt16(parts[0]) else { return }
+            MainActor.assumeIsolated {
+                let windows = PlayerWindows.shared
+                let command = parts.count > 2
+                guard let window = windows.isMini ? windows.miniWindow : windows.mainWindow,
+                      let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: command ? .command : [],
+                                                   timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                                                   context: nil, characters: parts[1], charactersIgnoringModifiers: parts[1],
+                                                   isARepeat: false, keyCode: code) else { return }
+                if command { NSApp.mainMenu?.performKeyEquivalent(with: event) } else { window.sendEvent(event) }
+            }
+        }
+        // Writes the windows, the keyboard focus and the update state to the file `object`.
+        center.addObserver(forName: .init("local.meiradio.debug.state"), object: nil, queue: .main) { note in
+            guard let path = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                let windows = PlayerWindows.shared
+                func describe(_ window: NSWindow?) -> String {
+                    guard let window else { return "none" }
+                    let focus = window.firstResponder.map { responder in
+                        let owner = (responder as? NSTextView)?.delegate.map { " of \(type(of: $0)) \"\(($0 as? NSControl)?.stringValue ?? "")\"" }
+                        return "\(type(of: responder))\(owner ?? "")"
+                    } ?? "-"
+                    return "visible \(window.isVisible) minimized \(window.isMiniaturized) key \(window.isKeyWindow) level \(window.level.rawValue) focus \(focus)"
+                }
+                let text = """
+                    version \(Updater.currentVersion) mini \(windows.isMini)
+                    main \(describe(windows.mainWindow))
+                    miniPlayer \(describe(windows.miniWindow))
+                    update \(describe(Updater.shared.window))
+                    phase \(Updater.shared.phase)
+                    menus \(NSApp.mainMenu?.items.compactMap { $0.submenu?.items.map(\.title).joined(separator: " | ") }.joined(separator: " || ") ?? "")
+
+                    """
+                try? text.write(toFile: path, atomically: true, encoding: .utf8)
             }
         }
     }

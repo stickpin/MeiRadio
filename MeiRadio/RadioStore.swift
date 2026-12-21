@@ -17,6 +17,8 @@ final class RadioStore: ObservableObject {
     /// True from a station switch until its first history request finishes.
     @Published private(set) var historyLoading = false
     @Published var searchText = ""
+    /// Set by ⌘F; the search field takes the keyboard and clears it.
+    @Published var wantsSearchFocus = false
     @Published var expandedSources: Set<String> = Set(RadioSource.all.map(\.id))
     @Published var notificationsDenied = false
 

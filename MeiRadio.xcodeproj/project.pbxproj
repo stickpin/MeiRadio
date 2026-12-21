@@ -26,6 +26,9 @@
 		A1B2C3D4E5F60718293A4B05 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */; };
 		A1B2C3D4E5F60718293A4B07 /* BobStations.json in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B08 /* BobStations.json */; };
 		A1B2C3D4E5F60718293A4B09 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */; };
+		A1B2C3D4E5F60718293A4B0B /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B0C /* Updater.swift */; };
+		A1B2C3D4E5F60718293A4B0D /* UpdateInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B0E /* UpdateInfo.swift */; };
+		A1B2C3D4E5F60718293A4B0F /* SidebarSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B10 /* SidebarSearch.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +52,9 @@
 		A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B08 /* BobStations.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = BobStations.json; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B0C /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B0E /* UpdateInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateInfo.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60718293A4B10 /* SidebarSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSearch.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +94,9 @@
 				FFE227FFCC876C35CA560036 /* SidebarView.swift */,
 				A1B2C3D4E5F60718293A4B02 /* NRJSource.swift */,
 				A1B2C3D4E5F60718293A4B04 /* BobSource.swift */,
+				A1B2C3D4E5F60718293A4B0C /* Updater.swift */,
+				A1B2C3D4E5F60718293A4B0E /* UpdateInfo.swift */,
+				A1B2C3D4E5F60718293A4B10 /* SidebarSearch.swift */,
 				A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */,
 				A1B2C3D4E5F60718293A4B08 /* BobStations.json */,
 				A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */,
@@ -192,6 +201,9 @@
 				9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */,
 				A1B2C3D4E5F60718293A4B03 /* BobSource.swift in Sources */,
 				A1B2C3D4E5F60718293A4B01 /* NRJSource.swift in Sources */,
+				A1B2C3D4E5F60718293A4B0F /* SidebarSearch.swift in Sources */,
+				A1B2C3D4E5F60718293A4B0D /* UpdateInfo.swift in Sources */,
+				A1B2C3D4E5F60718293A4B0B /* Updater.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -257,7 +269,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3.1;
+				MARKETING_VERSION = 1.3.2;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -284,7 +296,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3.1;
+				MARKETING_VERSION = 1.3.2;
 				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;

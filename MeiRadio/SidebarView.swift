@@ -67,7 +67,6 @@ struct SidebarView: View {
             .onKeyPress(.return) { playSelected() }
             .onKeyPress(.space) { playSelected() }
         }
-        .searchable(text: $store.searchText, placement: .sidebar, prompt: "Search channels")
         .overlay {
             if store.channels.isEmpty {
                 if store.isLoading {
@@ -83,6 +82,7 @@ struct SidebarView: View {
                 }
             }
         }
+        .sidebarSearch()
     }
 
     private func row(_ channel: Channel, key: String) -> some View {

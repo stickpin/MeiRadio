@@ -4,6 +4,16 @@
     "": {
       "shouldTranslate": false
     },
+    "%@ is missing on the update server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fehlt auf dem Update-Server."
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "shouldTranslate": false
     },
@@ -102,12 +112,52 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Check for Updates Automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch nach Updates suchen"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach Updates suchen …"
+          }
+        }
+      }
+    },
     "Choose a channel in the sidebar to start listening.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Wähle in der Seitenleiste einen Sender aus, um loszuhören."
+          }
+        }
+      }
+    },
+    "Close the open dialog first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließe zuerst den offenen Dialog."
           }
         }
       }
@@ -153,6 +203,16 @@
         }
       }
     },
+    "Downloading MeiRadio %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio %@ wird geladen …"
+          }
+        }
+      }
+    },
     "Expanded": {
       "localizations": {
         "de": {
@@ -169,6 +229,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Favoriten"
+          }
+        }
+      }
+    },
+    "Find Station": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sender suchen"
           }
         }
       }
@@ -201,6 +271,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ ausblenden"
+          }
+        }
+      }
+    },
+    "Install and Reopen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installieren und neu öffnen"
           }
         }
       }
@@ -265,6 +345,16 @@
         }
       }
     },
+    "Later": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        }
+      }
+    },
     "Live": {
       "comment": "Sidebar group of a radio's live streams",
       "localizations": {
@@ -286,8 +376,88 @@
         }
       }
     },
+    "Looking for updates…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche nach Updates …"
+          }
+        }
+      }
+    },
     "MeiRadio": {
       "shouldTranslate": false
+    },
+    "MeiRadio %@ is available": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio %@ ist verfügbar"
+          }
+        }
+      }
+    },
+    "MeiRadio %@ is ready to install": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio %@ kann installiert werden"
+          }
+        }
+      }
+    },
+    "MeiRadio %@ needs macOS %@ or later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio %1$@ benötigt macOS %2$@ oder neuer."
+          }
+        }
+      }
+    },
+    "MeiRadio cannot replace itself in this folder. Move it to your Applications folder, open it from there and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio kann sich in diesem Ordner nicht selbst ersetzen. Bewege es in den Ordner „Programme“, öffne es dort und versuche es erneut."
+          }
+        }
+      }
+    },
+    "MeiRadio closes and opens again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio wird beendet und wieder geöffnet."
+          }
+        }
+      }
+    },
+    "MeiRadio could not be replaced: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio konnte nicht ersetzt werden: %@"
+          }
+        }
+      }
+    },
+    "MeiRadio is up to date": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MeiRadio ist auf dem neuesten Stand"
+          }
+        }
+      }
     },
     "Mini Player": {
       "localizations": {
@@ -530,6 +700,26 @@
         }
       }
     },
+    "Skip This Version": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version überspringen"
+          }
+        }
+      }
+    },
+    "Software Update": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Softwareupdate"
+          }
+        }
+      }
+    },
     "Song-change notifications are on": {
       "localizations": {
         "de": {
@@ -571,12 +761,92 @@
         }
       }
     },
+    "The download does not contain the expected version of MeiRadio, so it was not used.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Download enthält nicht die erwartete Version von MeiRadio und wurde deshalb nicht verwendet."
+          }
+        }
+      }
+    },
+    "The download is incomplete or was changed, so it was not used.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Download ist unvollständig oder wurde verändert und wurde deshalb nicht verwendet."
+          }
+        }
+      }
+    },
+    "The update did not work": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Update hat nicht funktioniert"
+          }
+        }
+      }
+    },
+    "The update information could not be read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Update-Informationen konnten nicht gelesen werden."
+          }
+        }
+      }
+    },
+    "The update information is not for MeiRadio, so it was not used.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Update-Informationen sind nicht für MeiRadio und wurden deshalb nicht verwendet."
+          }
+        }
+      }
+    },
+    "The update server answered with error %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Update-Server hat mit Fehler %@ geantwortet."
+          }
+        }
+      }
+    },
+    "The update server has no update information.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Update-Server gibt es keine Update-Informationen."
+          }
+        }
+      }
+    },
     "The window stays on top of other apps": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Fenster bleibt vor anderen Apps"
+          }
+        }
+      }
+    },
+    "Then choose Install and Reopen again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle dann erneut „Installieren und neu öffnen“."
           }
         }
       }
@@ -597,6 +867,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mitteilungen bei Songwechsel einschalten"
+          }
+        }
+      }
+    },
+    "Version %@ is the newest version.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ ist die neueste Version."
+          }
+        }
+      }
+    },
+    "You have version %@. The download is %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast Version %1$@. Der Download ist %2$@ groß."
           }
         }
       }
