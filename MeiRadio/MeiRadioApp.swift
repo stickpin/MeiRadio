@@ -60,6 +60,10 @@ struct MeiRadioApp: App {
         }
         .windowResizability(.contentSize)
         .windowToolbarStyle(.unifiedCompact(showsTitle: false))
+
+        Settings {
+            SettingsView()
+        }
     }
 }
 
@@ -88,9 +92,22 @@ struct PlaybackCommands: Commands {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        AppIconController.shared.start()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
         Updater.shared.startBackgroundChecks()
+        // Closing the full player quits MeiRadio, also while the Settings window is open.
+        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { note in
+            let closing = (note.object as? NSWindow).map(ObjectIdentifier.init)
+            MainActor.assumeIsolated {
+                let windows = PlayerWindows.shared
+                guard let main = windows.mainWindow, ObjectIdentifier(main) == closing else { return }
+                windows.settingsWindow?.close()
+            }
+        }
         #if DEBUG
         WindowSwitchTestHooks.install()
         #endif
@@ -111,6 +128,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
 /// The standard About window, showing only "Version x.y.z" (no build number in brackets),
 /// with a thank-you to the stations and links to their websites.
+@MainActor
 enum AboutPanel {
     private static weak var window: NSWindow?
 
@@ -141,6 +159,7 @@ enum AboutPanel {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         // An empty build version hides the "(…)" after the version.
         NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: version, .version: "",
+                                                      .applicationIcon: AppIconController.shared.image,
                                                       .credits: credits()])
         if window == nil {
             window = NSApp.windows.first { !before.contains(ObjectIdentifier($0)) }

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="MeiRadio/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="128" height="128" alt="MeiRadio icon">
+  <img src="docs/icon.png" width="128" height="128" alt="MeiRadio icon">
 </p>
 
 <h1 align="center">MeiRadio</h1>
@@ -38,7 +38,8 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 - Keep Window on Top (pin button in the toolbar, or the Window menu). Off by default, remembered between launches.
 - Mini player: just the now-playing header in a small window (toolbar button, or Window > Mini Player, ⇧⌘M). The player stays in the same place on screen when you switch, and MeiRadio reopens in the mini player if you quit in it.
 - Search across channels (⌘F).
-- Updates itself: MeiRadio looks for a new version once a day and installs it when you agree. Turn it off, or check right away, in the MeiRadio menu.
+- Updates itself: MeiRadio looks for a new version once a day and installs it when you agree. Turn it off in Settings or the MeiRadio menu, where you can also check right away.
+- App icon: Automatic (follows Light and Dark Mode), Light or Dark, in MeiRadio > Settings… (⌘,). The choice applies while MeiRadio runs; when it is closed, macOS chooses the icon.
 - English and German: MeiRadio follows the language of your Mac. Station and song names are shown as the stations send them.
 - The About window thanks the stations and links to their websites.
 
@@ -84,6 +85,7 @@ The app is not signed with a Developer ID, so macOS may refuse to open it after 
 | ⌘[ | Previous station |
 | ⌘D | Add or remove the station from Favorites |
 | ⌘F | Search the stations |
+| ⌘, | Settings |
 
 ## Stations
 

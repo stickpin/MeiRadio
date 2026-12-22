@@ -29,6 +29,8 @@ final class PlayerWindows {
     /// one shows, so they keep their state and come back as they were.
     weak var mainWindow: NSWindow?
     weak var miniWindow: NSWindow?
+    /// The Settings window, once it has been opened.
+    weak var settingsWindow: NSWindow?
     /// The full player's now-playing header, to line the mini player up with it.
     weak var mainHeader: NSView?
 
@@ -346,9 +348,10 @@ struct MiniPlayerView: View {
 
 /// Registers a view with `PlayerWindows`, and sets up the window it's in: the full player's
 /// header and window, or the mini player's window (transparent title bar, no zoom or full
-/// screen, saved position, invisible until it's lined up with the full player's header).
+/// screen, saved position, invisible until it's lined up with the full player's header), or the
+/// Settings window.
 struct ViewAnchor: NSViewRepresentable {
-    enum Role { case mainWindow, mainHeader, miniWindow }
+    enum Role { case mainWindow, mainHeader, miniWindow, settingsWindow }
     let role: Role
 
     func makeNSView(context: Context) -> NSView { AnchorView(role: role) }
@@ -390,6 +393,8 @@ struct ViewAnchor: NSViewRepresentable {
                 window.standardWindowButton(.zoomButton)?.isEnabled = false
                 // Opened for a switch: invisible until it's in place.
                 if windows.isSwitching { window.alphaValue = 0 }
+            case .settingsWindow:
+                windows.settingsWindow = window
             }
         }
     }
@@ -446,6 +451,50 @@ enum WindowSwitchTestHooks {
                 try? Updater.shared.window.flatMap(windowServerImage)?.write(to: URL(fileURLWithPath: path))
             }
         }
+        center.addObserver(forName: .init("local.meiradio.debug.snapshotSettings"), object: nil, queue: .main) { note in
+            guard let path = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                try? PlayerWindows.shared.settingsWindow.flatMap(windowServerImage)?.write(to: URL(fileURLWithPath: path))
+            }
+        }
+        // The app icon setting: "automatic", "light" or "dark"; "system" drops our picture, to see
+        // what macOS shows by itself. "aqua" and "darkAqua" switch this app's appearance only.
+        center.addObserver(forName: .init("local.meiradio.debug.icon"), object: nil, queue: .main) { note in
+            guard let value = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                switch value {
+                case "system": NSApp.applicationIconImage = nil
+                case "aqua": NSApp.appearance = NSAppearance(named: .aqua)
+                case "darkAqua": NSApp.appearance = NSAppearance(named: .darkAqua)
+                case "follow": NSApp.appearance = nil
+                default: UserDefaults.standard.set(value, forKey: AppIconChoice.key)
+                }
+            }
+        }
+        // Saves the picture the Dock is given; `object` is the file path.
+        center.addObserver(forName: .init("local.meiradio.debug.snapshotIcon"), object: nil, queue: .main) { note in
+            guard let path = note.object as? String else { return }
+            MainActor.assumeIsolated {
+                let data = NSApp.applicationIconImage.tiffRepresentation
+                try? data.flatMap(NSBitmapImageRep.init)?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            }
+        }
+        // The Settings window: "open" (⌘,), "close" (its close button), "tab", "left" or "right" (keys);
+        // "about" shows the About window.
+        center.addObserver(forName: .init("local.meiradio.debug.settings"), object: nil, queue: .main) { note in
+            let action = note.object as? String
+            MainActor.assumeIsolated {
+                if action == "about" { AboutPanel.show(aboveOtherApps: UserDefaults.standard.bool(forKey: "keepWindowOnTop")) }
+                if action == "close" { PlayerWindows.shared.settingsWindow?.performClose(nil) }
+                if action == "open", let menu = NSApp.mainMenu?.items.first?.submenu,
+                   let index = menu.items.firstIndex(where: { $0.keyEquivalent == "," }) { menu.performActionForItem(at: index) }
+                let keys: [String: (UInt16, String)] = ["tab": (48, "\t"), "left": (123, "\u{F702}"), "right": (124, "\u{F703}")]
+                if let (code, characters) = action.flatMap({ keys[$0] }), let window = PlayerWindows.shared.settingsWindow,
+                   let event = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                                windowNumber: window.windowNumber, context: nil, characters: characters,
+                                                charactersIgnoringModifiers: characters, isARepeat: false, keyCode: code) { window.sendEvent(event) }
+            }
+        }
         // The update window's buttons: check, install, skip, later, close.
         center.addObserver(forName: .init("local.meiradio.debug.update"), object: nil, queue: .main) { note in
             let action = note.object as? String
@@ -493,6 +542,8 @@ enum WindowSwitchTestHooks {
                     version \(Updater.currentVersion) mini \(windows.isMini)
                     main \(describe(windows.mainWindow))
                     miniPlayer \(describe(windows.miniWindow))
+                    settings \(describe(windows.settingsWindow))
+                    icon \(AppIconChoice.current) dark mode \(NSApp.effectiveAppearance.name.rawValue) icon image \(NSApp.applicationIconImage.name() ?? "-")
                     update \(describe(Updater.shared.window))
                     phase \(Updater.shared.phase)
                     menus \(NSApp.mainMenu?.items.compactMap { $0.submenu?.items.map(\.title).joined(separator: " | ") }.joined(separator: " || ") ?? "")

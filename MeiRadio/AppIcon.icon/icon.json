@@ -1,0 +1,24 @@
+{
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "symbol.png",
+          "name" : "symbol"
+        },
+        {
+          "glass" : false,
+          "image-name-specializations" : [
+            { "value" : "bg-light.png" },
+            { "appearance" : "dark", "value" : "bg-dark.png" }
+          ],
+          "name" : "background"
+        }
+      ],
+      "shadow" : { "kind" : "neutral", "opacity" : 0.5 },
+      "translucency" : { "enabled" : false, "value" : 0 }
+    }
+  ],
+  "supported-platforms" : { "squares" : [ "macOS" ] }
+}
