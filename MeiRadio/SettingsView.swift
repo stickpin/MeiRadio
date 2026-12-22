@@ -30,8 +30,9 @@ enum AppIconChoice: String, CaseIterable, Identifiable {
 }
 
 /// Shows the chosen icon in the Dock, the app switcher, About and the update window while
-/// MeiRadio runs. The icon in the app bundle stays as it is (changing it would break the code
-/// signature), so for the closed app macOS chooses between light and dark.
+/// MeiRadio runs. While it is closed, the Dock tile plug-in (DockTile/) shows the same picture in
+/// the Dock. The icon in the app bundle stays as it is (changing it would break the code
+/// signature), so in Finder macOS chooses between light and dark.
 ///
 /// Automatic sets the picture too: macOS picks a bundle's light or dark icon by its own icon
 /// style setting and not by Light or Dark Mode, and before macOS 26 there is only one.
@@ -44,6 +45,7 @@ final class AppIconController {
     @ObservationIgnored private var observations: [NSObjectProtocol] = []
     @ObservationIgnored private var appearance: NSKeyValueObservation?
     @ObservationIgnored private var shown: ImageResource?
+    @ObservationIgnored private var announced = AppIconChoice.current
 
     func start() {
         apply()
@@ -56,12 +58,23 @@ final class AppIconController {
     }
 
     private func apply() {
+        announceChoice()
         let isDark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
         let resource = AppIconChoice.current.image(isDark: isDark)
         guard resource != shown else { return }
         shown = resource
         image = NSImage(resource: resource)
         NSApp.applicationIconImage = image
+    }
+
+    /// Tells the Dock tile plug-in about a new choice. It follows Light and Dark Mode by itself.
+    private func announceChoice() {
+        let choice = AppIconChoice.current
+        guard choice != announced else { return }
+        announced = choice
+        CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication)   // it reads the saved setting
+        DistributedNotificationCenter.default().postNotificationName(
+            .init("local.meiradio.MeiRadio.appIconChanged"), object: nil, userInfo: nil, deliverImmediately: true)
     }
 }
 
@@ -78,7 +91,7 @@ struct SettingsView: View {
             } header: {
                 Text("App Icon")
             } footer: {
-                Text("Automatic follows the light or dark appearance of your Mac. While MeiRadio is closed, macOS chooses the icon.")
+                Text("Automatic follows the light or dark appearance of your Mac. In Finder, macOS chooses the icon.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)

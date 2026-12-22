@@ -132,12 +132,12 @@
         }
       }
     },
-    "Automatic follows the light or dark appearance of your Mac. While MeiRadio is closed, macOS chooses the icon.": {
+    "Automatic follows the light or dark appearance of your Mac. In Finder, macOS chooses the icon.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Automatisch“ folgt dem hellen oder dunklen Erscheinungsbild deines Macs. Solange MeiRadio geschlossen ist, wählt macOS das Symbol."
+            "value": "„Automatisch“ folgt dem hellen oder dunklen Erscheinungsbild deines Macs. Im Finder wählt macOS das Symbol."
           }
         }
       }

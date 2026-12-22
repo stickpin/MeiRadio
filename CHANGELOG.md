@@ -2,6 +2,10 @@
 
 Each section is also the release note that the app shows for an update.
 
+## 1.3.4
+
+- The app icon you choose in Settings (⌘,) now also shows in the Dock while MeiRadio is closed. In Finder, macOS still chooses the icon.
+
 ## 1.3.3
 
 - New app icon: bigger, without the small text, and in a light and a dark version.
