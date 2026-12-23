@@ -93,7 +93,7 @@ struct PlaybackCommands: Commands {
 
 final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
-        AppIconController.shared.start()
+        UserDefaults.standard.removeObject(forKey: "appIcon")   // the App Icon setting of 1.3.3 and 1.3.4
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -124,6 +124,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         completionHandler([.banner])
     }
+}
+
+extension NSImage {
+    /// MeiRadio's icon as the Dock and Finder show it now, in the style chosen in System Settings.
+    static var currentAppIcon: NSImage { NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath) }
 }
 
 /// The standard About window, showing only "Version x.y.z" (no build number in brackets),
@@ -159,7 +164,7 @@ enum AboutPanel {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
         // An empty build version hides the "(…)" after the version.
         NSApp.orderFrontStandardAboutPanel(options: [.applicationVersion: version, .version: "",
-                                                      .applicationIcon: AppIconController.shared.image,
+                                                      .applicationIcon: NSImage.currentAppIcon,
                                                       .credits: credits()])
         if window == nil {
             window = NSApp.windows.first { !before.contains(ObjectIdentifier($0)) }

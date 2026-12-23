@@ -2,6 +2,11 @@
 
 Each section is also the release note that the app shows for an update.
 
+## 1.3.5
+
+- The app icon now follows Icon & widget style in System Settings > Appearance: Default, Dark, Clear or Tinted, everywhere on your Mac and also while MeiRadio is closed. Before macOS 26, it is always the light icon.
+- The App Icon setting is gone, because macOS now does this itself.
+
 ## 1.3.4
 
 - The app icon you choose in Settings (⌘,) now also shows in the Dock while MeiRadio is closed. In Finder, macOS still chooses the icon.

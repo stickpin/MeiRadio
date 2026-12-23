@@ -39,7 +39,7 @@ Download the latest `MeiRadio-x.y.z.zip` from the [Releases](../../releases/late
 - Mini player: just the now-playing header in a small window (toolbar button, or Window > Mini Player, ⇧⌘M). The player stays in the same place on screen when you switch, and MeiRadio reopens in the mini player if you quit in it.
 - Search across channels (⌘F).
 - Updates itself: MeiRadio looks for a new version once a day and installs it when you agree. Turn it off in Settings or the MeiRadio menu, where you can also check right away.
-- App icon: Automatic (follows Light and Dark Mode), Light or Dark, in MeiRadio > Settings… (⌘,). The Dock shows it also while MeiRadio is closed; in Finder, macOS chooses the icon.
+- The app icon follows Icon & widget style in System Settings > Appearance (Default, Dark, Clear or Tinted). Before macOS 26, it is always the light icon.
 - English and German: MeiRadio follows the language of your Mac. Station and song names are shown as the stations send them.
 - The About window thanks the stations and links to their websites.
 

@@ -20,7 +20,6 @@
 		9D61CC3B89B35F9FED589A97 /* SidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE227FFCC876C35CA560036 /* SidebarView.swift */; };
 		C4A1E2B37D9F4A60B1E5C115 /* NameCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3B9D21F04C4B8A9A6D2115 /* NameCase.swift */; };
 		D5B2F3C48E0A5B71C2F6D116 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4C0E32A15D5C9BAB7E3116 /* ImageCache.swift */; };
-		78579F34F510538E27A15302 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B6845EF9D6D0093A0394C43 /* Assets.xcassets */; };
 		A1B2C3D4E5F60718293A4B01 /* NRJSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B02 /* NRJSource.swift */; };
 		A1B2C3D4E5F60718293A4B03 /* BobSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B04 /* BobSource.swift */; };
 		A1B2C3D4E5F60718293A4B05 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */; };
@@ -31,34 +30,7 @@
 		A1B2C3D4E5F60718293A4B0F /* SidebarSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B10 /* SidebarSearch.swift */; };
 		A1B2C3D4E5F60718293A4B11 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B12 /* SettingsView.swift */; };
 		A1B2C3D4E5F60718293A4B13 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B14 /* AppIcon.icon */; };
-		A1B2C3D4E5F60718293A4B20 /* DockTilePlugIn.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B21 /* DockTilePlugIn.swift */; };
-		A1B2C3D4E5F60718293A4B22 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0B6845EF9D6D0093A0394C43 /* Assets.xcassets */; };
-		A1B2C3D4E5F60718293A4B23 /* MeiRadioDockTile.docktileplugin in Embed Dock Tile Plug-in */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718293A4B24 /* MeiRadioDockTile.docktileplugin */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		A1B2C3D4E5F60718293A4B25 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A1B2C3D4E5F60718293A4B26;
-			remoteInfo = MeiRadioDockTile;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXCopyFilesBuildPhase section */
-		A1B2C3D4E5F60718293A4B27 /* Embed Dock Tile Plug-in */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 13;
-			files = (
-				A1B2C3D4E5F60718293A4B23 /* MeiRadioDockTile.docktileplugin in Embed Dock Tile Plug-in */,
-			);
-			name = "Embed Dock Tile Plug-in";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		3ABC5D19AF2852DDCF192494 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
@@ -74,7 +46,6 @@
 		5A1E0C3F7D2B4A6E9C1F0B02 /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
 		15FCFEC4E1C8727A6122EC8D /* RadioStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RadioStore.swift; sourceTree = "<group>"; };
 		FFE227FFCC876C35CA560036 /* SidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarView.swift; sourceTree = "<group>"; };
-		0B6845EF9D6D0093A0394C43 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D116B4EECC28EA0ABC228880 /* MeiRadio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MeiRadio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F60718293A4B02 /* NRJSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NRJSource.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B04 /* BobSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BobSource.swift; sourceTree = "<group>"; };
@@ -86,9 +57,6 @@
 		A1B2C3D4E5F60718293A4B10 /* SidebarSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarSearch.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B12 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F60718293A4B14 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B21 /* DockTilePlugIn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockTilePlugIn.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60718293A4B24 /* MeiRadioDockTile.docktileplugin */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MeiRadioDockTile.docktileplugin; sourceTree = BUILT_PRODUCTS_DIR; };
-		A1B2C3D4E5F60718293A4B28 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -106,7 +74,6 @@
 			isa = PBXGroup;
 			children = (
 				D8DBA3F9900DD17689CA0C4D /* MeiRadio */,
-				A1B2C3D4E5F60718293A4B29 /* DockTile */,
 				86024CAD1E83101D97359D73 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -136,9 +103,7 @@
 				A1B2C3D4E5F60718293A4B06 /* Localizable.xcstrings */,
 				A1B2C3D4E5F60718293A4B08 /* BobStations.json */,
 				A1B2C3D4E5F60718293A4B0A /* InfoPlist.xcstrings */,
-				0B6845EF9D6D0093A0394C43 /* Assets.xcassets */,
 				A1B2C3D4E5F60718293A4B14 /* AppIcon.icon */,
-				A1B2C3D4E5F60718293A4B28 /* Info.plist */,
 			);
 			path = MeiRadio;
 			sourceTree = "<group>";
@@ -147,17 +112,8 @@
 			isa = PBXGroup;
 			children = (
 				D116B4EECC28EA0ABC228880 /* MeiRadio.app */,
-				A1B2C3D4E5F60718293A4B24 /* MeiRadioDockTile.docktileplugin */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		A1B2C3D4E5F60718293A4B29 /* DockTile */ = {
-			isa = PBXGroup;
-			children = (
-				A1B2C3D4E5F60718293A4B21 /* DockTilePlugIn.swift */,
-			);
-			path = DockTile;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -170,33 +126,15 @@
 				F2AB5FB218DA8B84623F4557 /* Sources */,
 				4F6F5CC3FCCF73F75AE9CCF4 /* Frameworks */,
 				55B558C7EF820E6E00E5993B /* Resources */,
-				A1B2C3D4E5F60718293A4B27 /* Embed Dock Tile Plug-in */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				A1B2C3D4E5F60718293A4B2A /* PBXTargetDependency */,
 			);
 			name = MeiRadio;
 			productName = MeiRadio;
 			productReference = D116B4EECC28EA0ABC228880 /* MeiRadio.app */;
 			productType = "com.apple.product-type.application";
-		};
-		A1B2C3D4E5F60718293A4B26 /* MeiRadioDockTile */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A1B2C3D4E5F60718293A4B2B /* Build configuration list for PBXNativeTarget "MeiRadioDockTile" */;
-			buildPhases = (
-				A1B2C3D4E5F60718293A4B2C /* Sources */,
-				A1B2C3D4E5F60718293A4B2D /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = MeiRadioDockTile;
-			productName = MeiRadioDockTile;
-			productReference = A1B2C3D4E5F60718293A4B24 /* MeiRadioDockTile.docktileplugin */;
-			productType = "com.apple.product-type.bundle";
 		};
 /* End PBXNativeTarget section */
 
@@ -228,7 +166,6 @@
 			projectRoot = "";
 			targets = (
 				42AEFBAE01D2DFD981F7DA7D /* MeiRadio */,
-				A1B2C3D4E5F60718293A4B26 /* MeiRadioDockTile */,
 			);
 		};
 /* End PBXProject section */
@@ -238,19 +175,10 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				78579F34F510538E27A15302 /* Assets.xcassets in Resources */,
 				A1B2C3D4E5F60718293A4B13 /* AppIcon.icon in Resources */,
 				A1B2C3D4E5F60718293A4B09 /* InfoPlist.xcstrings in Resources */,
 				A1B2C3D4E5F60718293A4B07 /* BobStations.json in Resources */,
 				A1B2C3D4E5F60718293A4B05 /* Localizable.xcstrings in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A1B2C3D4E5F60718293A4B2D /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A1B2C3D4E5F60718293A4B22 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -283,23 +211,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A1B2C3D4E5F60718293A4B2C /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A1B2C3D4E5F60718293A4B20 /* DockTilePlugIn.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		A1B2C3D4E5F60718293A4B2A /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A1B2C3D4E5F60718293A4B26 /* MeiRadioDockTile */;
-			targetProxy = A1B2C3D4E5F60718293A4B25 /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		6F0B85FC643AF9C218F627EA /* Debug */ = {
@@ -315,7 +227,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.3.5;
 				SDKROOT = macosx;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_TESTABILITY = YES;
@@ -339,7 +251,7 @@
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.3.4;
+				MARKETING_VERSION = 1.3.5;
 				SDKROOT = macosx;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -356,7 +268,6 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MeiRadio/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MeiRadio;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Jacob Berelman.\nAll rights reserved.";
@@ -382,7 +293,6 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = MeiRadio/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = MeiRadio;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "Copyright © 2026 Jacob Berelman.\nAll rights reserved.";
@@ -395,40 +305,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		A1B2C3D4E5F60718293A4B2E /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSPrincipalClass = MeiRadioDockTilePlugIn;
-				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio.DockTile;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = docktileplugin;
-			};
-			name = Debug;
-		};
-		A1B2C3D4E5F60718293A4B2F /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_IDENTITY = "-";
-				CODE_SIGN_STYLE = Manual;
-				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = NO;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSPrincipalClass = MeiRadioDockTilePlugIn;
-				PRODUCT_BUNDLE_IDENTIFIER = local.meiradio.MeiRadio.DockTile;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				WRAPPER_EXTENSION = docktileplugin;
 			};
 			name = Release;
 		};
@@ -449,15 +325,6 @@
 			buildConfigurations = (
 				E67DED621DA82404399DCDC1 /* Debug */,
 				8951287761002419191396D2 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A1B2C3D4E5F60718293A4B2B /* Build configuration list for PBXNativeTarget "MeiRadioDockTile" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A1B2C3D4E5F60718293A4B2E /* Debug */,
-				A1B2C3D4E5F60718293A4B2F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

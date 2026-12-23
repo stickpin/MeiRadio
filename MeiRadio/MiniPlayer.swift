@@ -457,28 +457,6 @@ enum WindowSwitchTestHooks {
                 try? PlayerWindows.shared.settingsWindow.flatMap(windowServerImage)?.write(to: URL(fileURLWithPath: path))
             }
         }
-        // The app icon setting: "automatic", "light" or "dark"; "system" drops our picture, to see
-        // what macOS shows by itself. "aqua" and "darkAqua" switch this app's appearance only.
-        center.addObserver(forName: .init("local.meiradio.debug.icon"), object: nil, queue: .main) { note in
-            guard let value = note.object as? String else { return }
-            MainActor.assumeIsolated {
-                switch value {
-                case "system": NSApp.applicationIconImage = nil
-                case "aqua": NSApp.appearance = NSAppearance(named: .aqua)
-                case "darkAqua": NSApp.appearance = NSAppearance(named: .darkAqua)
-                case "follow": NSApp.appearance = nil
-                default: UserDefaults.standard.set(value, forKey: AppIconChoice.key)
-                }
-            }
-        }
-        // Saves the picture the Dock is given; `object` is the file path.
-        center.addObserver(forName: .init("local.meiradio.debug.snapshotIcon"), object: nil, queue: .main) { note in
-            guard let path = note.object as? String else { return }
-            MainActor.assumeIsolated {
-                let data = NSApp.applicationIconImage.tiffRepresentation
-                try? data.flatMap(NSBitmapImageRep.init)?.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
-            }
-        }
         // The Settings window: "open" (⌘,), "close" (its close button), "tab", "left" or "right" (keys);
         // "about" shows the About window.
         center.addObserver(forName: .init("local.meiradio.debug.settings"), object: nil, queue: .main) { note in
@@ -543,7 +521,6 @@ enum WindowSwitchTestHooks {
                     main \(describe(windows.mainWindow))
                     miniPlayer \(describe(windows.miniWindow))
                     settings \(describe(windows.settingsWindow))
-                    icon \(AppIconChoice.current) dark mode \(NSApp.effectiveAppearance.name.rawValue) icon image \(NSApp.applicationIconImage.name() ?? "-")
                     update \(describe(Updater.shared.window))
                     phase \(Updater.shared.phase)
                     menus \(NSApp.mainMenu?.items.compactMap { $0.submenu?.items.map(\.title).joined(separator: " | ") }.joined(separator: " || ") ?? "")
